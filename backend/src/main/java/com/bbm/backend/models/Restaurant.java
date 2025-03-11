@@ -1,0 +1,51 @@
+package com.bbm.backend.models;
+
+import jakarta.persistence.*;
+
+import java.util.List;
+import java.util.Set;
+
+
+enum CuisineType{
+    HAMBURGER,
+    PIZZA
+    //...
+}
+// Restaurant entity
+@Entity
+@Table(name = "restaurants")
+public class Restaurant extends User {
+    private String name;
+    private String description;
+    private String address;
+
+    @Enumerated(EnumType.STRING)
+    private CuisineType cuisineType;
+    private double rating;
+
+    //Should be other than string
+    private String businessHours;
+    private boolean approved;
+    private int deliveryRange;
+
+
+    // Could be restaurant <-> menu <-> menuItem
+    @OneToMany(mappedBy = "restaurant", cascade = CascadeType.ALL)
+    private List<MenuItem> menuItems;
+
+    @OneToMany(mappedBy = "restaurant")
+    private List<Order> orders;
+
+    @ManyToMany
+    @JoinTable(
+            name = "restaurant_couriers",
+            joinColumns = @JoinColumn(name = "restaurant_id"),
+            inverseJoinColumns = @JoinColumn(name = "courier_id")
+    )
+    private Set<Courier> registeredCouriers;
+
+    @OneToMany(mappedBy = "restaurant")
+    private List<Review> reviews;
+
+    // Getters and setters
+}
