@@ -1,6 +1,7 @@
 package com.bbm.backend.models;
 
 import jakarta.persistence.*;
+import lombok.Data;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -19,6 +20,7 @@ enum PaymentMethod{
 // Order entity
 @Entity
 @Table(name = "orders")
+@Data
 public class Order {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

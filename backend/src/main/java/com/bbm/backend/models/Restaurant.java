@@ -1,6 +1,8 @@
 package com.bbm.backend.models;
 
 import jakarta.persistence.*;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 import java.util.List;
 import java.util.Set;
@@ -14,6 +16,8 @@ enum CuisineType{
 // Restaurant entity
 @Entity
 @Table(name = "restaurants")
+@Data
+@EqualsAndHashCode(callSuper = true)
 public class Restaurant extends User {
     private String name;
     private String description;

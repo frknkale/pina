@@ -1,6 +1,7 @@
 package com.bbm.backend.models;
 
 import jakarta.persistence.*;
+import lombok.Data;
 
 import java.time.LocalDateTime;
 
@@ -11,6 +12,7 @@ enum ComplaintStatus{
 //Complaint and review entities can be inherited b common class
 @Entity
 @Table(name = "complaints")
+@Data
 public class Complaint {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -39,5 +41,4 @@ public class Complaint {
     @JoinColumn(name = "order_id")
     private Order order;
 
-    // Getters and setters
 }

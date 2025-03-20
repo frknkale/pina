@@ -2,6 +2,8 @@ package com.bbm.backend.models;
 
 
 import jakarta.persistence.*;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 import java.time.LocalDateTime;
 
@@ -13,6 +15,7 @@ enum ReviewType{
 // Review entity
 @Entity
 @Table(name = "reviews")
+@Data
 public class Review {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -37,5 +40,4 @@ public class Review {
     @JoinColumn(name = "courier_id")
     private Courier courier;
 
-    // Getters and setters
 }
