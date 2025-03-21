@@ -1,4 +1,5 @@
 package com.bbm.backend.models;
+import com.bbm.backend.utils.enums.CuisineType;
 import jakarta.persistence.*;
 import lombok.Data;
 

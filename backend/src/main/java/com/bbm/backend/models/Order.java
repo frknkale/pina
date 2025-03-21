@@ -1,21 +1,13 @@
 package com.bbm.backend.models;
 
+import com.bbm.backend.utils.enums.OrderStatus;
+import com.bbm.backend.utils.enums.PaymentMethod;
+import com.bbm.backend.utils.enums.PaymentStatus;
 import jakarta.persistence.*;
 import lombok.Data;
 
 import java.time.LocalDateTime;
 import java.util.List;
-
-enum OrderStatus {
-    PENDING, PREPARING, READY_FOR_PICKUP, PICKED_UP, DELIVERED, CANCELLED
-}
-enum PaymentStatus{
-
-}
-
-enum PaymentMethod{
-
-}
 
 // Order entity
 @Entity

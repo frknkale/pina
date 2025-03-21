@@ -10,9 +10,7 @@ public interface ICustomerService extends IUserService<Customer> {
 
     List<Customer> findByRatingGreaterThanEqual(double rating);
 
-    //TODO: uncomment these when the entity system completed for restaurant
-
-    //void addFavoriteRestaurant(Long customerId, Long restaurantId);
-    //void removeFavoriteRestaurant(Long customerId, Long restaurantId);
-    //Set<Restaurant> getFavoriteRestaurants(Long customerId);
+    void addFavoriteRestaurant(Long customerId, Long restaurantId);
+    void removeFavoriteRestaurant(Long customerId, Long restaurantId);
+    Set<Restaurant> getFavoriteRestaurants(Long customerId);
 }

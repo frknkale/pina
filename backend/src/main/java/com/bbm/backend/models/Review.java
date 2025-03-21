@@ -1,16 +1,11 @@
 package com.bbm.backend.models;
 
 
+import com.bbm.backend.utils.enums.ReviewType;
 import jakarta.persistence.*;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
 
 import java.time.LocalDateTime;
-
-enum ReviewType{
-    RESTAURANT,
-    COURIER
-}
 
 // Review entity
 @Entity

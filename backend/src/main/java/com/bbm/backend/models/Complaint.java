@@ -1,13 +1,11 @@
 package com.bbm.backend.models;
 
+import com.bbm.backend.utils.enums.ComplaintStatus;
 import jakarta.persistence.*;
 import lombok.Data;
 
 import java.time.LocalDateTime;
 
-enum ComplaintStatus{
-    PENDING, UNDER_REVIEW, RESOLVED
-}
 // Complaint entity
 //Complaint and review entities can be inherited b common class
 @Entity

@@ -6,6 +6,7 @@ import com.bbm.backend.services.abstractions.IAdministratorService;
 import java.util.List;
 import java.util.Optional;
 
+//TODO: Implement admin calls
 public class AdministratorService implements IAdministratorService {
     @Override
     public List<Administrator> findAll() {

@@ -1,7 +1,9 @@
 package com.bbm.backend.controllers;
 
 import com.bbm.backend.dto.CustomerDTO;
+import com.bbm.backend.dto.RestaurantDTO;
 import com.bbm.backend.models.Customer;
+import com.bbm.backend.models.Restaurant;
 import com.bbm.backend.services.implementations.CustomerService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,13 +12,13 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/customers")
 @RequiredArgsConstructor
 public class CustomerController {
-    @Autowired
     private final CustomerService customerService;
 
     @GetMapping
@@ -25,6 +27,14 @@ public class CustomerController {
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(customers);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<CustomerDTO> getCustomerById(@PathVariable Long id) {
+        return customerService.findById(id)
+                .map(this::convertToDTO)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping
@@ -40,7 +50,7 @@ public class CustomerController {
 
     @PutMapping("/{id}")
     public ResponseEntity<CustomerDTO> updateCustomer(@PathVariable Long id, @RequestBody CustomerDTO customerDTO) {
-        if (customerService.findById(id).isEmpty()) {
+        if (!customerService.findById(id).isPresent()) {
             return ResponseEntity.notFound().build();
         }
 
@@ -52,11 +62,44 @@ public class CustomerController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteCustomer(@PathVariable Long id) {
-        if (customerService.findById(id).isEmpty()) {
+        if (!customerService.findById(id).isPresent()) {
             return ResponseEntity.notFound().build();
         }
 
         customerService.deleteById(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}/favorite-restaurants")
+    public ResponseEntity<Set<RestaurantDTO>> getFavoriteRestaurants(@PathVariable Long id) {
+        if (!customerService.findById(id).isPresent()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        Set<RestaurantDTO> favorites = customerService.getFavoriteRestaurants(id).stream()
+                .map(this::convertToRestaurantDTO)
+                .collect(Collectors.toSet());
+
+        return ResponseEntity.ok(favorites);
+    }
+
+    @PostMapping("/{id}/favorite-restaurants/{restaurantId}")
+    public ResponseEntity<Void> addFavoriteRestaurant(@PathVariable Long id, @PathVariable Long restaurantId) {
+        if (customerService.findById(id).isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        customerService.addFavoriteRestaurant(id, restaurantId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/{id}/favorite-restaurants/{restaurantId}")
+    public ResponseEntity<Void> removeFavoriteRestaurant(@PathVariable Long id, @PathVariable Long restaurantId) {
+        if (customerService.findById(id).isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        customerService.removeFavoriteRestaurant(id, restaurantId);
         return ResponseEntity.noContent().build();
     }
 
@@ -88,4 +131,15 @@ public class CustomerController {
         return customer;
     }
 
+    private RestaurantDTO convertToRestaurantDTO(Restaurant restaurant) {
+        RestaurantDTO dto = new RestaurantDTO();
+        dto.setId(restaurant.getId());
+        dto.setName(restaurant.getName());
+        dto.setDescription(restaurant.getDescription());
+        dto.setAddress(restaurant.getAddress());
+        dto.setCuisineType(restaurant.getCuisineType());
+        dto.setRating(restaurant.getRating());
+        dto.setApproved(restaurant.isApproved());
+        return dto;
+    }
 }
