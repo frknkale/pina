@@ -1,6 +1,8 @@
 package com.bbm.backend.models;
 
 import jakarta.persistence.*;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 import java.util.List;
 import java.util.Set;
@@ -8,6 +10,8 @@ import java.util.Set;
 // Customer entity
 @Entity
 @Table(name = "customers")
+@Data
+@EqualsAndHashCode(callSuper = true)
 public class Customer extends User {
     private String firstName;
     private String lastName;
