@@ -1,4 +1,4 @@
-import API from '/src/components/api_access/api';
+import API from '../api_access/api';
 
 const CustomerService = {
     // Get all customers

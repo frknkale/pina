@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
+import React, {useEffect, useState} from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import './Auth.css';
+import RestaurantService from "../services/restaurantService";
+
 
 const Login = () => {
   const navigate = useNavigate();
@@ -10,6 +12,15 @@ const Login = () => {
   });
 
   const handleChange = (e) => {
+    // await RestaurantService.createRestaurant({"username": "zafer",
+    //   "email": "test@example.com",
+    //   "phoneNumber": "5551234567",
+    //   "active": true,
+    //   "name": "Test",
+    //   "address": "123 Test Street, Apartment 4B",
+    //   "rating": 3.0});
+    // const response = await RestaurantService.getAllRestaurants();
+    // console.log(response.data);
     setFormData({
       ...formData,
       [e.target.name]: e.target.value
@@ -19,7 +30,6 @@ const Login = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     // TODO: Implement actual login logic with backend
-    
     // For now, simulate login and redirect to customer home
     navigate('/customer');
   };
