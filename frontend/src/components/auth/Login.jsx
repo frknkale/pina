@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import './Auth.css';
 
 const Login = () => {
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     username: '',
     password: ''
@@ -17,8 +18,10 @@ const Login = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    // TODO: Implement login logic
-    console.log('Form submitted:', formData);
+    // TODO: Implement actual login logic with backend
+    
+    // For now, simulate login and redirect to customer home
+    navigate('/customer');
   };
 
   return (
@@ -45,6 +48,7 @@ const Login = () => {
                 value={formData.username}
                 onChange={handleChange}
                 className="input-field"
+                required
               />
             </div>
             <div className="form-group">
@@ -55,6 +59,7 @@ const Login = () => {
                 value={formData.password}
                 onChange={handleChange}
                 className="input-field"
+                required
               />
             </div>
             <button type="submit" className="submit-button">

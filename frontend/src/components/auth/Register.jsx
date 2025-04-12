@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import './Auth.css';
 
 const Register = () => {
@@ -29,14 +29,28 @@ const Register = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    // TODO: Implement registration logic
+    // TODO: Implement registration logic with backend
     console.log('Form submitted:', formData);
+    
+    // For now, simulate successful registration and auto-login
+    // In a real application, you would:
+    // 1. Send registration data to backend
+    // 2. On success, either:
+    //    a) Get auth token from registration response
+    //    b) Or automatically log in the user
+    // 3. Store auth token/user data
+    // 4. Redirect to appropriate page
+
+    // Simulate successful registration and redirect to customer home
+    navigate('/customer');
   };
+
+  const showAddressField = formData.accountType === 'customer' || formData.accountType === 'restaurant';
 
   return (
     <div className="auth-container">
       <div className="auth-header">
-        <h1 onClick={() => navigate('/login')}>Pina</h1>
+        <h1>Pina</h1>
       </div>
       <div className="auth-content">
         <div className="account-type-section">
@@ -117,21 +131,26 @@ const Register = () => {
                   required
                 />
               </div>
-              <div className="form-group">
-                <label>Address</label>
-                <input
-                  type="text"
-                  name="address"
-                  value={formData.address}
-                  onChange={handleChange}
-                  className="input-field"
-                  required
-                />
-              </div>
+              {showAddressField && (
+                <div className="form-group">
+                  <label>Address</label>
+                  <input
+                    type="text"
+                    name="address"
+                    value={formData.address}
+                    onChange={handleChange}
+                    className="input-field"
+                    required
+                  />
+                </div>
+              )}
             </div>
             <button type="submit" className="submit-button">
               Register
             </button>
+            <p className="login-link">
+              Already have an account? <Link to="/login">Back to Login</Link>
+            </p>
           </form>
         </div>
       </div>

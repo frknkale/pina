@@ -130,18 +130,18 @@
   background-color: #00B34A;
 }
 
-.register-link {
+.register-link, .login-link {
   text-align: center;
   margin-top: 20px;
 }
 
-.register-link a {
+.register-link a, .login-link a {
   color: #00C853;
   text-decoration: none;
   font-weight: 500;
 }
 
-.register-link a:hover {
+.register-link a:hover, .login-link a:hover {
   text-decoration: underline;
 }
 
