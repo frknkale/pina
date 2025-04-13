@@ -1,44 +1,30 @@
 package com.bbm.backend.models;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
 
 @Entity
+@Inheritance(strategy = InheritanceType.JOINED)
 @Table(name = "users")
 @Data
-@NoArgsConstructor
-@AllArgsConstructor
-public class User {
+/*
+ * because password and is active can be changed repeatedly and doesn't distinguish any user they are excluded
+ * if any field added or deleted effects the uniqueness of the user they should be considered to be excluded
+ * */
+@EqualsAndHashCode(exclude = {"password", "active"})
+public abstract class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(unique = true, nullable = false)
+    @Getter
     private String username;
 
-    @Column(nullable = false)
+    //Should be protected by hashcoding the password
     private String password;
-
-    @Column(nullable = false)
-    private String nameAndSurname;
-
-    @Column(unique = true, nullable = false)
     private String email;
-
-    @Column(nullable = false)
     private String phoneNumber;
-
-    private String address;
-
-    @Column(nullable = false)
-    @Enumerated(EnumType.STRING)
-    private AccountType accountType;
-
-    public enum AccountType {
-        CUSTOMER,
-        RESTAURANT,
-        COURIER
-    }
+    private boolean active;
 }
