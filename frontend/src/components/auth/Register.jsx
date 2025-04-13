@@ -13,6 +13,7 @@ const Register = () => {
     phoneNumber: '',
     address: ''
   });
+  const [error, setError] = useState('');
 
   const accountTypes = [
     { value: 'courier', label: 'Courier' },
@@ -27,25 +28,42 @@ const Register = () => {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // TODO: Implement registration logic with backend
-    console.log('Form submitted:', formData);
-    
-    // For now, simulate successful registration and auto-login
-    // In a real application, you would:
-    // 1. Send registration data to backend
-    // 2. On success, either:
-    //    a) Get auth token from registration response
-    //    b) Or automatically log in the user
-    // 3. Store auth token/user data
-    // 4. Redirect to appropriate page
+    setError('');
 
-    // Simulate successful registration and redirect to customer home
-    navigate('/customer');
+    try {
+      // Simulate successful registration
+      console.log('Registration data:', formData);
+      
+      // Simulate storing user data
+      const mockUserData = {
+        ...formData,
+        id: Math.floor(Math.random() * 1000),
+        token: 'mock-token-' + Math.random().toString(36).substr(2, 9)
+      };
+      
+      localStorage.setItem('user', JSON.stringify(mockUserData));
+      localStorage.setItem('token', mockUserData.token);
+
+      // Navigate based on account type
+      switch (formData.accountType) {
+        case 'customer':
+          navigate('/customer');
+          break;
+        case 'restaurant':
+          navigate('/restaurant');
+          break;
+        case 'courier':
+          navigate('/courier');
+          break;
+        default:
+          throw new Error('Invalid account type');
+      }
+    } catch (error) {
+      setError(error.message || 'Registration failed. Please try again.');
+    }
   };
-
-  const showAddressField = formData.accountType === 'customer' || formData.accountType === 'restaurant';
 
   return (
     <div className="auth-container">
@@ -74,6 +92,7 @@ const Register = () => {
         </div>
         <div className="auth-form-container">
           <h2>Register Form</h2>
+          {error && <div className="error-message" style={{ color: 'red', marginBottom: '10px' }}>{error}</div>}
           <form onSubmit={handleSubmit} className="auth-form">
             <div className="form-grid">
               <div className="form-group">
@@ -90,7 +109,7 @@ const Register = () => {
               <div className="form-group">
                 <label>Password</label>
                 <input
-                  type="password"
+                  type="text"
                   name="password"
                   value={formData.password}
                   onChange={handleChange}
@@ -112,7 +131,7 @@ const Register = () => {
               <div className="form-group">
                 <label>Email</label>
                 <input
-                  type="email"
+                  type="text"
                   name="email"
                   value={formData.email}
                   onChange={handleChange}
@@ -123,7 +142,7 @@ const Register = () => {
               <div className="form-group">
                 <label>Phone Number</label>
                 <input
-                  type="tel"
+                  type="text"
                   name="phoneNumber"
                   value={formData.phoneNumber}
                   onChange={handleChange}
@@ -131,19 +150,17 @@ const Register = () => {
                   required
                 />
               </div>
-              {showAddressField && (
-                <div className="form-group">
-                  <label>Address</label>
-                  <input
-                    type="text"
-                    name="address"
-                    value={formData.address}
-                    onChange={handleChange}
-                    className="input-field"
-                    required
-                  />
-                </div>
-              )}
+              <div className="form-group">
+                <label>Address</label>
+                <input
+                  type="text"
+                  name="address"
+                  value={formData.address}
+                  onChange={handleChange}
+                  className="input-field"
+                  required
+                />
+              </div>
             </div>
             <button type="submit" className="submit-button">
               Register
