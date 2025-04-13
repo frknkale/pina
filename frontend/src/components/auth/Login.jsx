@@ -13,9 +13,9 @@ const Login = () => {
   const [error, setError] = useState('');
 
   const handleChange = async (e) => {
-    const test = await RestaurantService.searchRestaurants("Zaynep");
-    //burda şimdi sadece bu restoranıın gelmesi lazım
-    console.log(test.data);
+    // const test = await RestaurantService.searchRestaurants("Zaynep");
+    // //burda şimdi sadece bu restoranıın gelmesi lazım
+    // console.log(test.data);
     setFormData({
       ...formData,
       [e.target.name]: e.target.value
