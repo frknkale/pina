@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import './Auth.css';
 import axios from 'axios';
+import RestaurantService from "../services/restaurantService";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -11,7 +12,10 @@ const Login = () => {
   });
   const [error, setError] = useState('');
 
-  const handleChange = (e) => {
+  const handleChange = async (e) => {
+    const test = await RestaurantService.searchRestaurants("Zaynep");
+    //burda şimdi sadece bu restoranıın gelmesi lazım
+    console.log(test.data);
     setFormData({
       ...formData,
       [e.target.name]: e.target.value
