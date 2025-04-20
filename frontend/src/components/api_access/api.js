@@ -1,7 +1,13 @@
 import axios from 'axios';
 
+// In development with Docker, we need to use the configured backend URL
+// Default to '/api' as fallback for production build
+const baseURL = process.env.REACT_APP_API_URL || '/api';
+
+console.log('API is using baseURL:', baseURL);
+
 const API = axios.create({
-    baseURL: 'http://localhost:8080/api',
+    baseURL: baseURL,
     headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json'
