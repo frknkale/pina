@@ -3,6 +3,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import './Auth.css';
 import axios from 'axios';
 import RestaurantService from "../services/restaurantService";
+import CustomerService from "../services/customerService";
+import OrderService from "../services/orderService";
+import api from "../api_access/api";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -13,9 +16,33 @@ const Login = () => {
   const [error, setError] = useState('');
 
   const handleChange = async (e) => {
-    // const test = await RestaurantService.searchRestaurants("Zaynep");
-    // //burda şimdi sadece bu restoranıın gelmesi lazım
-    // console.log(test.data);
+    // await RestaurantService.createRestaurant({
+    //   username: "safdsfda",
+    //   email: "example@google.com",
+    //   phoneNumber: "5555",
+    //   active: true,
+    //   name: "Zeynep",
+    //   description: "A lovly place"
+    // });
+    // await CustomerService.createCustomer({
+    //   username: "pğlö",
+    //   email: "example@google.com",
+    //   active: true,
+    //   description: "A lovly place"
+    // });
+    // let test2 = RestaurantService.getAllRestaurants();
+    // console.log((await test2).data)
+    // await RestaurantService.addMenuItem(1,{description:"test"})
+    // let menuItem = await RestaurantService.getRestaurantMenu(1);
+    // console.log(menuItem.data);
+    // await RestaurantService.updateMenuItem(1,3,{description:"test2"})
+    // menuItem = await RestaurantService.getRestaurantMenu(1);
+    // console.log(menuItem.data);
+    // let res = await RestaurantService.searchRestaurants("Zey")
+
+    let res = await CustomerService.getAllCustomers();
+    console.log(res.data);
+
     setFormData({
       ...formData,
       [e.target.name]: e.target.value
@@ -25,31 +52,32 @@ const Login = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-    
-    try {
-      const response = await axios.post('http://localhost:8080/api/auth/login', formData);
-      
-      // Store auth data
-      localStorage.setItem('user', JSON.stringify(response.data.user));
-      localStorage.setItem('token', response.data.token);
-      
-      // Navigate based on account type
-      switch (response.data.user.accountType) {
-        case 'customer':
-          navigate('/customerHome');
-          break;
-        case 'restaurant':
-          navigate('/restaurantHome');
-          break;
-        case 'courier':
-          navigate('/courierHome');
-          break;
-        default:
-          navigate('/');
-      }
-    } catch (error) {
-      setError(error.response?.data?.message || 'Login failed. Please check your credentials and try again.');
-    }
+    //TODO: DO NOT USE AXİOS DİRECTLY, USE APİ İNSTEAD
+
+    // try {
+    //   const response = await axios.post('http://localhost:8080/api/auth/login', formData);
+    //
+    //   // Store auth data
+    //   localStorage.setItem('user', JSON.stringify(response.data.user));
+    //   localStorage.setItem('token', response.data.token);
+    //
+    //   // Navigate based on account type
+    //   switch (response.data.user.accountType) {
+    //     case 'customer':
+    //       navigate('/customerHome');
+    //       break;
+    //     case 'restaurant':
+    //       navigate('/restaurantHome');
+    //       break;
+    //     case 'courier':
+    //       navigate('/courierHome');
+    //       break;
+    //     default:
+    //       navigate('/');
+    //   }
+    // } catch (error) {
+    //   setError(error.response?.data?.message || 'Login failed. Please check your credentials and try again.');
+    // }
   };
 
   return (

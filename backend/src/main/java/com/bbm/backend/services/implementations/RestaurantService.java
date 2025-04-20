@@ -49,6 +49,7 @@ public class RestaurantService implements IRestaurantService {
         return restaurantRepository.findByNameContainingIgnoreCase(name);
     }
 
+
     @Override
     public List<MenuItem> getMenuItems(Long restaurantId) {
         Restaurant restaurant = restaurantRepository.findById(restaurantId)
@@ -56,6 +57,11 @@ public class RestaurantService implements IRestaurantService {
 
 
         return menuItemRepository.findByRestaurant(restaurant);
+    }
+
+    @Override
+    public Optional<MenuItem> getMenuItem(Long menuItemId) {
+        return menuItemRepository.findById(menuItemId);
     }
 
     @Override
