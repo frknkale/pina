@@ -14,6 +14,7 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/restaurants")
+@CrossOrigin(origins = "http://localhost:3000") // Add this line
 @RequiredArgsConstructor
 public class RestaurantController {
 
