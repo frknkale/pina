@@ -211,4 +211,20 @@
   .account-type-section {
     width: 100%;
   }
-} 
+}
+
+.success-message {
+  color: green;
+  font-size: 1.1rem;
+  margin-bottom: 20px;
+  text-align: center;
+  padding: 10px;
+  border: 1px solid #c8e6c9;
+  background-color: #e8f5e9;
+  border-radius: 8px;
+}
+
+.success-message::before {
+  content: '✅ ';
+  font-size: 1.3rem;
+}
