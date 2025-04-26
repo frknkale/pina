@@ -4,6 +4,7 @@ import com.bbm.backend.dto.OrderDTO;
 import com.bbm.backend.dto.OrderItemDTO;
 import com.bbm.backend.models.*;
 import com.bbm.backend.services.implementations.OrderService;
+import com.bbm.backend.services.implementations.RestaurantService;
 import com.bbm.backend.utils.enums.OrderStatus;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,11 +18,14 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/orders")
+@CrossOrigin(origins = "http://localhost:3000") // Add this line
 @RequiredArgsConstructor
 public class OrderController {
 
     @Autowired
     private final OrderService orderService;
+    @Autowired
+    private final RestaurantService restaurantService;
 
     @GetMapping
     public ResponseEntity<List<OrderDTO>> getAllOrders() {
@@ -91,6 +95,7 @@ public class OrderController {
         List<OrderItem> items = orderItems.stream()
                 .map(this::convertToOrderItemEntity)
                 .collect(Collectors.toList());
+
 
         Order order = orderService.placeOrder(customerId, restaurantId, items, deliveryAddress);
         return ResponseEntity.status(HttpStatus.CREATED).body(convertToDTO(order));

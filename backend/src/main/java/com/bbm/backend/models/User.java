@@ -10,9 +10,9 @@ import lombok.Getter;
 @Table(name = "users")
 @Data
 /*
-* because password and is active can be changed repeatedly and doesn't distinguish any user they are excluded
-* if any field added or deleted effects the uniqueness of the user they should be considered to be excluded
-* */
+ * because password and is active can be changed repeatedly and doesn't distinguish any user they are excluded
+ * if any field added or deleted effects the uniqueness of the user they should be considered to be excluded
+ * */
 @EqualsAndHashCode(exclude = {"password", "active"})
 public abstract class User {
     @Id
