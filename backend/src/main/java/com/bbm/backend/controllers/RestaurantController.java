@@ -250,6 +250,8 @@ public class RestaurantController {
         menuItem.setAvailable(dto.isAvailable());
         menuItem.setCategory(dto.getCategory());
         menuItem.setImageUrl(dto.getImageUrl());
+        Optional<Restaurant> restaurant = restaurantService.findById(dto.getRestaurantId());
+        restaurant.ifPresent(menuItem::setRestaurant);
         return menuItem;
     }
 

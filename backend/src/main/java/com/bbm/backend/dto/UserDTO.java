@@ -7,6 +7,9 @@ public abstract class UserDTO {
     private Long id;
     private String username;
     private String email;
+
+    //TODO: Do not use password in DTO structure. The password shouldn't be exposed
+    //to the internet and should be hashed.
     private String password;
     private String phoneNumber;
     private boolean active;

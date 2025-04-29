@@ -172,6 +172,9 @@ public class OrderController {
         orderItem.setQuantity(dto.getQuantity());
         orderItem.setPrice(dto.getPrice());
         orderItem.setSpecialInstructions(dto.getSpecialInstructions());
+
+        Optional<MenuItem> menuItem = restaurantService.getMenuItem(dto.getMenuItemId());
+        menuItem.ifPresent(orderItem::setMenuItem);
         return orderItem;
     }
 }
