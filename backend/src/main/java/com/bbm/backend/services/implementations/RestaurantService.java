@@ -79,11 +79,13 @@ public class RestaurantService implements IRestaurantService {
     public void updateMenuItem(Long restaurantId, MenuItem menuItem) {
         Restaurant restaurant = restaurantRepository.findById(restaurantId)
                 .orElseThrow(()-> new ResourceNotFoundException("Restaurant not found with id: " + restaurantId));
-
+               
+        menuItem.setRestaurant(restaurant);
+        
         if (!menuItem.getRestaurant().getId().equals(restaurant.getId())) {
             throw new IllegalArgumentException("Menu item does not belong to this restaurant");
         }
-
+      
         menuItemRepository.save(menuItem);
 
     }

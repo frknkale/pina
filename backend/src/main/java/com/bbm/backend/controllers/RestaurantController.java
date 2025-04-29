@@ -1,6 +1,7 @@
 package com.bbm.backend.controllers;
 
 import com.bbm.backend.dto.*;
+import com.bbm.backend.exceptions.ResourceNotFoundException;
 import com.bbm.backend.models.*;
 import com.bbm.backend.services.implementations.RestaurantService;
 import com.bbm.backend.utils.enums.CuisineType;
@@ -129,14 +130,17 @@ public class RestaurantController {
 
     @PostMapping("/{id}/menu")
     public ResponseEntity<Void> addMenuItem(@PathVariable Long id, @RequestBody MenuItemDTO menuItemDTO) {
-        if (restaurantService.findById(id).isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
+        Restaurant restaurant = restaurantService.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found with id: " + id));
 
         MenuItem menuItem = convertToMenuItemEntity(menuItemDTO);
+
+        menuItem.setRestaurant(restaurant);
+
         restaurantService.addMenuItem(id, menuItem);
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
+
 
     @PutMapping("/{id}/menu/{itemId}")
     public ResponseEntity<Void> updateMenuItem(@PathVariable Long id, @PathVariable Long itemId, @RequestBody MenuItemDTO menuItemDTO) {
@@ -146,6 +150,9 @@ public class RestaurantController {
 
         MenuItem menuItem = convertToMenuItemEntity(menuItemDTO);
         menuItem.setId(itemId);
+        Restaurant restaurant = restaurantService.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found with id: " + id));
+        menuItem.setRestaurant(restaurant);
         restaurantService.updateMenuItem(id, menuItem);
         return ResponseEntity.noContent().build();
     }
@@ -238,6 +245,7 @@ public class RestaurantController {
         dto.setAvailable(menuItem.isAvailable());
         dto.setCategory(menuItem.getCategory());
         dto.setImageUrl(menuItem.getImageUrl());
+        dto.setRestaurantId(menuItem.getRestaurant().getId()); 
         return dto;
     }
 
@@ -250,6 +258,9 @@ public class RestaurantController {
         menuItem.setAvailable(dto.isAvailable());
         menuItem.setCategory(dto.getCategory());
         menuItem.setImageUrl(dto.getImageUrl());
+        Restaurant restaurant = restaurantService.findById(dto.getRestaurantId())
+                .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found with id: " + dto.getRestaurantId()));
+        menuItem.setRestaurant(restaurant); 
         return menuItem;
     }
 
