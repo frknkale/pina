@@ -36,22 +36,35 @@ const RestaurantHome = () => {
   };
 
   const handleApplyChanges = () => {
+    const {
+      menuItems,
+      ...safeRestaurantInfo
+    } = restaurantInfo;
+
     const payload = {
-      ...restaurantInfo,
+      ...safeRestaurantInfo,
       id: user.id,
       username: user.username,
       email: user.email,
       active: true,
-      approved: restaurantInfo.approved ?? false,
-      rating: restaurantInfo.rating ?? 0,
-      cuisineType: restaurantInfo.cuisineType ?? 'HAMBURGER',
-      password: ''
+      approved: safeRestaurantInfo.approved ?? false,
+      rating: safeRestaurantInfo.rating ?? 0,
+      cuisineType: safeRestaurantInfo.cuisineType ?? 'HAMBURGER',
+      password: '',
+      description: safeRestaurantInfo.description || '',
+      cuisineType: (safeRestaurantInfo.cuisineType || 'HAMBURGER').toUpperCase(),
+      phoneNumber: safeRestaurantInfo.phoneNumber || '',
+      businessHours: safeRestaurantInfo.businessHours || '',
+      address: safeRestaurantInfo.address || '',
+      deliveryRange: Number(safeRestaurantInfo.deliveryRange) || 0
     };
+
+    console.log(JSON.stringify(payload, null, 2));
 
     restaurantService.updateRestaurant(user.id, payload)
       .then(() => {
         alert('Profile changes saved successfully!');
-        setRestaurantInfo(payload); // also update summary box
+        setRestaurantInfo(prev => ({ ...prev, ...payload }));
       })
       .catch(err => {
         console.error('Failed to save changes:', err.response?.data || err.message);
@@ -136,6 +149,26 @@ const RestaurantHome = () => {
                 value={restaurantInfo.deliveryRange || 0}
                 onChange={(e) => handleInfoChange('deliveryRange', e.target.value)}
                 placeholder="Enter delivery range"
+              />
+            </div>
+            <div className="profile-item">
+              <div className="item-header"><h3>Description</h3></div>
+              <input
+                type="text"
+                className="editable-input"
+                value={restaurantInfo.description || ''}
+                onChange={(e) => handleInfoChange('description', e.target.value)}
+                placeholder="Enter description"
+              />
+            </div>
+            <div className="profile-item">
+              <div className="item-header"><h3>Cuisine Type</h3></div>
+              <input
+                type="text"
+                className="editable-input"
+                value={restaurantInfo.cuisineType || ''}
+                onChange={(e) => handleInfoChange('cuisineType', e.target.value)}
+                placeholder="Enter cuisine type"
               />
             </div>
           </div>
