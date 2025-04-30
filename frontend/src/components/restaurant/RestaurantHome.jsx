@@ -129,11 +129,15 @@ const RestaurantHome = () => {
           </div>
           <div className="profile-actions">
             <button className="apply-changes-button" onClick={handleApplyChanges}>
-              Apply Changes
+              Apply Chansges
             </button>
             <button className="go-to-menu-button" onClick={() => navigate('/restaurant/menu')}>
               Go to Menu
             </button>
+            <button onClick={() => navigate('/restaurant/couriers')}>
+              Manage Couriers
+            </button>
+
           </div>
         </section>
       </main>

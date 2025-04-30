@@ -257,10 +257,9 @@ public class RestaurantController {
         menuItem.setPrice(dto.getPrice());
         menuItem.setAvailable(dto.isAvailable());
         menuItem.setCategory(dto.getCategory());
-        menuItem.setImageUrl(dto.getImageUrl());
-        Restaurant restaurant = restaurantService.findById(dto.getRestaurantId())
-                .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found with id: " + dto.getRestaurantId()));
-        menuItem.setRestaurant(restaurant); 
+        menuItem.setImageUrl(dto.getImageUrl()); 
+        Optional<Restaurant> restaurant = restaurantService.findById(dto.getRestaurantId());
+        restaurant.ifPresent(menuItem::setRestaurant);
         return menuItem;
     }
 
