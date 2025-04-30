@@ -24,6 +24,7 @@ public abstract class User {
 
     //Should be protected by hashcoding the password
     private String password;
+    private String type;
     private String email;
     private String phoneNumber;
     private boolean active;

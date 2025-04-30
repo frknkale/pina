@@ -18,6 +18,8 @@ public class OrderDTO {
     private PaymentStatus paymentStatus;
     private LocalDateTime deliveryTime;
     private String specialInstructions;
+    private String customerName;
+    private String restaurantName;
     private Long customerId;
     private Long restaurantId;
     private Long courierId;

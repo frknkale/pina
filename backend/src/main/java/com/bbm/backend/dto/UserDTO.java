@@ -1,10 +1,13 @@
 package com.bbm.backend.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
 @Data
 public abstract class UserDTO {
     private Long id;
+    @JsonProperty("accountType")
+    private String type;
     private String username;
     private String email;
     private String password;

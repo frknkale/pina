@@ -16,6 +16,10 @@ const CourierService = {
         return API.post('/couriers', courierData);
     },
 
+    setAvailability: (id,availability) => {
+        return API.put(`/couriers/${id}/availability`, availability);
+    },
+
     // Update a courier
     updateCourier: (id, courierData) => {
         return API.put(`/couriers/${id}`, courierData);

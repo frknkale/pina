@@ -43,7 +43,7 @@ public class CustomerController {
         if (customerService.existsByUsername(customerDTO.getUsername())) {
             return ResponseEntity.badRequest().build();
         }
-
+        customerDTO.setType("customer");
         Customer customer = convertToEntity(customerDTO);
         Customer savedCustomer = customerService.save(customer);
         return ResponseEntity.status(HttpStatus.CREATED).body(convertToDTO(savedCustomer));
@@ -108,6 +108,7 @@ public class CustomerController {
         CustomerDTO dto = new CustomerDTO();
         dto.setId(customer.getId());
         dto.setUsername(customer.getUsername());
+        dto.setPassword(customer.getPassword());
         dto.setEmail(customer.getEmail());
         dto.setPhoneNumber(customer.getPhoneNumber());
         dto.setActive(customer.isActive());
@@ -115,6 +116,7 @@ public class CustomerController {
         dto.setLastName(customer.getLastName());
         dto.setAddress(customer.getAddress());
         dto.setRating(customer.getRating());
+        dto.setType(customer.getType());
         return dto;
     }
 
@@ -122,6 +124,7 @@ public class CustomerController {
         Customer customer = new Customer();
         customer.setId(dto.getId());
         customer.setUsername(dto.getUsername());
+        customer.setPassword(dto.getPassword());
         customer.setEmail(dto.getEmail());
         customer.setPhoneNumber(dto.getPhoneNumber());
         customer.setActive(dto.isActive());
@@ -129,6 +132,7 @@ public class CustomerController {
         customer.setLastName(dto.getLastName());
         customer.setAddress(dto.getAddress());
         customer.setRating(dto.getRating());
+        customer.setType(dto.getType());
         return customer;
     }
 
@@ -141,6 +145,7 @@ public class CustomerController {
         dto.setCuisineType(restaurant.getCuisineType());
         dto.setRating(restaurant.getRating());
         dto.setApproved(restaurant.isApproved());
+        dto.setType(restaurant.getType());
         return dto;
     }
 }
