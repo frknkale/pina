@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import restaurantService from '../services/restaurantService';
+import './RestaurantCouriers.css';
 
 const RestaurantCouriers = () => {
   const navigate = useNavigate();

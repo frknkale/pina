@@ -1,17 +1,24 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import restaurantService from '../services/restaurantService';
+import './RestaurantMenu.css'; 
 
 const RestaurantMenu = () => {
   const navigate = useNavigate();
   const [user] = useState(JSON.parse(localStorage.getItem('user')) || {});
   const [menuItems, setMenuItems] = useState([]);
+  const [restaurantInfo, setRestaurantInfo] = useState({});
 
   useEffect(() => {
     if (!user || !user.id) {
       navigate('/login');
       return;
     }
+
+    restaurantService.getRestaurant(user.id)
+      .then(res => setRestaurantInfo(res.data))
+      .catch(err => console.error('Failed to fetch restaurant info:', err));
+
     restaurantService.getRestaurantMenu(user.id)
       .then(res => setMenuItems(res.data))
       .catch(err => console.error('Failed to fetch menu:', err));
@@ -24,7 +31,7 @@ const RestaurantMenu = () => {
   };
 
   const addMenuItem = () => {
-    const tempId = Date.now(); // temporary unique identifier
+    const tempId = Date.now();
     const newMenuItem = {
       tempId,
       name: '',
@@ -46,9 +53,9 @@ const RestaurantMenu = () => {
       available: item.available ?? true,
       imageUrl: item.imageUrl || '',
       category: (item.category || '').toUpperCase(),
-      restaurantId: user.id 
+      restaurantId: user.id
     };
-  
+
     if (item.isNew) {
       restaurantService.addMenuItem(user.id, payload)
         .then(() => restaurantService.getRestaurantMenu(user.id))
@@ -68,12 +75,10 @@ const RestaurantMenu = () => {
         });
     }
   };
-  
-  
+
   const removeMenuItem = (itemId) => {
     const item = menuItems.find(i => i.id === itemId || i.tempId === itemId);
     if (item.isNew) {
-      // Remove unsaved item locally
       setMenuItems(prev => prev.filter(i => i.tempId !== itemId));
     } else {
       restaurantService.deleteMenuItem(user.id, itemId)
@@ -88,10 +93,17 @@ const RestaurantMenu = () => {
 
   return (
     <div className="restaurant-menu-page">
-      <h2>Restaurant Menu</h2>
+      <div className="restaurant-menu-header">
+        <div className="profile-summary-box">
+          <h2>{restaurantInfo.name}</h2>
+          <p><strong>Description:</strong> {restaurantInfo.description}</p>
+          <p><strong>Working Hours:</strong> {restaurantInfo.businessHours}</p>
+          <p><strong>Address:</strong> {restaurantInfo.address}</p>
+          <p><strong>Delivery Range:</strong> {restaurantInfo.deliveryRange} km</p>
+        </div>
+      </div>
 
       <button onClick={() => navigate('/restaurant')}>Back to Profile</button>
-
       <button onClick={addMenuItem}>Add New Menu Item</button>
 
       {menuItems.length === 0 ? (
@@ -125,19 +137,19 @@ const RestaurantMenu = () => {
                 placeholder="Price"
                 onChange={(e) => handleMenuChange(id, 'price', e.target.value)}
               />
-              <input
-                type="checkbox"
-                checked={item.available}
-                onChange={(e) => handleMenuChange(id, 'available', e.target.checked)}
-              /> Available
-
+              <label>
+                <input
+                  type="checkbox"
+                  checked={item.available}
+                  onChange={(e) => handleMenuChange(id, 'available', e.target.checked)}
+                /> Available
+              </label>
               <input
                 type="text"
                 value={item.imageUrl}
                 placeholder="Image URL"
                 onChange={(e) => handleMenuChange(id, 'imageUrl', e.target.value)}
               />
-
               <button onClick={() => saveMenuItem(item)}>
                 {item.isNew ? 'Save' : 'Update'}
               </button>

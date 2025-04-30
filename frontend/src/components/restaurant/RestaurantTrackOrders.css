@@ -1,0 +1,82 @@
+.restaurant-track-orders {
+    padding: 2rem;
+    max-width: 1000px;
+    margin: 0 auto;
+    background-color: #ffffff;
+    min-height: 100vh;
+  }
+  
+  .top-info {
+    background: #f0fdf4;
+    border: 1px solid #c1eac5;
+    padding: 1rem;
+    border-radius: 8px;
+    margin-bottom: 2rem;
+  }
+  
+  .top-info h2 {
+    margin: 0 0 0.5rem 0;
+    color: #333;
+    font-size: 1.5rem;
+  }
+  
+  .top-info p {
+    margin: 0.25rem 0;
+    color: #555;
+    font-size: 0.95rem;
+  }
+  
+  .restaurant-track-orders h3 {
+    font-size: 1.25rem;
+    color: #333;
+    margin-bottom: 1rem;
+  }
+  
+  .order-card {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    background-color: #fafafa;
+  }
+  
+  .order-card p {
+    margin: 0.25rem 0;
+    font-size: 0.95rem;
+    color: #444;
+  }
+  
+  .order-card label {
+    display: block;
+    margin-top: 0.75rem;
+    font-size: 0.9rem;
+    color: #333;
+  }
+  
+  .order-card select {
+    width: 100%;
+    padding: 0.4rem;
+    margin-top: 0.25rem;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    background-color: #fff;
+  }
+  
+  .restaurant-track-orders button {
+    padding: 0.5rem 1rem;
+    background-color: #32CD32;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-bottom: 1rem;
+  }
+  
+  .restaurant-track-orders button:hover {
+    background-color: #28a428;
+    transform: translateY(-1px);
+  }
+  

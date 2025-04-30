@@ -51,6 +51,7 @@ const RestaurantHome = () => {
     restaurantService.updateRestaurant(user.id, payload)
       .then(() => {
         alert('Profile changes saved successfully!');
+        setRestaurantInfo(payload); // also update summary box
       })
       .catch(err => {
         console.error('Failed to save changes:', err.response?.data || err.message);
@@ -64,7 +65,10 @@ const RestaurantHome = () => {
         <div className="logo">Pina</div>
         <div className="header-right">
           <input type="text" placeholder="Username" value={user.username} readOnly />
-          <button className="track-orders">Track Orders</button>
+          <button className="track-orders" onClick={() => navigate('/restaurant/orders')}>
+            Track Orders
+          </button>
+
           <div className="header-buttons">
             <button className="order-history">Order History</button>
             <button className="logout" onClick={handleLogout}>Log Out</button>
@@ -73,6 +77,14 @@ const RestaurantHome = () => {
       </header>
 
       <main className="restaurant-content">
+        <div className="profile-summary-box">
+          <h2>{restaurantInfo.name}</h2>
+          <p><strong>Description:</strong> {restaurantInfo.description}</p>
+          <p><strong>Working Hours:</strong> {restaurantInfo.businessHours}</p>
+          <p><strong>Address:</strong> {restaurantInfo.address}</p>
+          <p><strong>Delivery Range:</strong> {restaurantInfo.deliveryRange} km</p>
+        </div>
+
         <section className="restaurant-profile">
           <h2>Restaurant Profile</h2>
           <div className="profile-grid">
@@ -129,7 +141,7 @@ const RestaurantHome = () => {
           </div>
           <div className="profile-actions">
             <button className="apply-changes-button" onClick={handleApplyChanges}>
-              Apply Chansges
+              Apply Changes
             </button>
             <button className="go-to-menu-button" onClick={() => navigate('/restaurant/menu')}>
               Go to Menu
@@ -137,7 +149,6 @@ const RestaurantHome = () => {
             <button onClick={() => navigate('/restaurant/couriers')}>
               Manage Couriers
             </button>
-
           </div>
         </section>
       </main>
