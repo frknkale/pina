@@ -5,10 +5,18 @@ import Register from './components/auth/Register';
 import CustomerHome from './components/customer/CustomerHome';
 import CustomerOrder from './components/customer/CustomerOrder';
 import RestaurantHome from './components/restaurant/RestaurantHome';
+import CourierHome from "./components/courier/CourierHome";
+import AdminDashboard from './components/admin/AdminDashboard'; 
+import AdminCouriers from './components/admin/AdminCouriers';
+import AdminRestaurants from './components/admin/AdminRestaurants';
+import AdminCustomers from './components/admin/AdminCustomers';
+import AdminReviews from './components/admin/AdminReviews';
+import AdminOrders from './components/admin/AdminOrders';
+import AdminPendingApprovals from './components/admin/AdminPendingApprovals';
 import './App.css';
 
 function App() {
-  return (
+  return ( 
     <Router>
       <Routes>
         <Route path="/login" element={<Login />} />
@@ -16,7 +24,16 @@ function App() {
         <Route path="/customer" element={<CustomerHome />} />
         <Route path="/customer/restaurant/:restaurantId" element={<CustomerOrder />} />
         <Route path="/restaurant" element={<RestaurantHome />} />
+        <Route path="/courier" element={<CourierHome />} />
         <Route path="/" element={<Navigate to="/login" replace />} />
+        <Route path="/admin" element={<AdminDashboard />} />
+        <Route path="/admin/couriers" element={<AdminCouriers />} />
+        <Route path="/admin/restaurants" element={<AdminRestaurants />} />
+        <Route path="/admin/customers" element={<AdminCustomers />} />
+        <Route path="/admin/reviews" element={<AdminReviews />} />
+        <Route path="/admin/approvals" element={<AdminPendingApprovals />} />
+        <Route path="/admin/orders" element={<AdminOrders />} />
+        
       </Routes>
     </Router>
   );

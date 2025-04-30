@@ -97,6 +97,19 @@ services:
     networks:
       - pina-network
     profiles: ["prod"]  # This makes it part of the prod profile
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: local_pgadmin
+    restart: always
+    ports:
+      - "5050:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    depends_on:
+      - db
+    networks:
+      - pina-network
 
 volumes:
   local_pgdata:

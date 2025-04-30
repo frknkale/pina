@@ -8,6 +8,8 @@ import lombok.EqualsAndHashCode;
 public class CourierDTO extends UserDTO {
     private String firstName;
     private String lastName;
+    private String password;
+    private String address;
     private String vehicleInfo;
     private boolean available;
     private boolean approved;

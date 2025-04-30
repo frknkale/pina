@@ -27,4 +27,14 @@ public abstract class User {
     private String email;
     private String phoneNumber;
     private boolean active;
+
+    @Column(nullable = false)
+    private boolean banned = false;
+    public boolean isBanned() {
+        return banned;
+    }
+
+    public void setBanned(boolean banned) {
+        this.banned = banned;
+    }
 }

@@ -68,11 +68,7 @@ public class OrderService implements IOrderService {
 
     @Override
     public List<Order> findByCourierId(Long courierId) {
-        Courier courier = courierRepository.findById(courierId)
-                .orElseThrow(() -> new ResourceNotFoundException("Courier not found with id: " + courierId));
-
-        return orderRepository.findByCourier(courier);
-
+        return orderRepository.findByCourierId(courierId);
     }
 
     @Override
