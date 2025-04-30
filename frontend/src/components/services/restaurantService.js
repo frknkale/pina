@@ -2,8 +2,9 @@ import API from '../api_access/api';
 
 const RestaurantService = {
     // Get all restaurants
-    getAllRestaurants: () => {
-        return API.get('/restaurants');
+    getAllRestaurants: async () => {
+        const response = await API.get('/restaurants');
+        return response.data;
     },
 
     // Get approved restaurants

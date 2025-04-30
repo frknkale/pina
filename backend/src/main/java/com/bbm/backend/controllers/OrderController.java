@@ -168,10 +168,18 @@ public class OrderController {
 
     private OrderItem convertToOrderItemEntity(OrderItemDTO dto) {
         OrderItem orderItem = new OrderItem();
-        orderItem.setId(dto.getId());
+        //orderItem.setId(dto.getId());
         orderItem.setQuantity(dto.getQuantity());
         orderItem.setPrice(dto.getPrice());
         orderItem.setSpecialInstructions(dto.getSpecialInstructions());
+        
+        //Zafer latest Commit
+        //Optional<MenuItem> menuItem = restaurantService.getMenuItem(dto.getMenuItemId());
+        //menuItem.ifPresent(orderItem::setMenuItem);
+
+
+
+
         return orderItem;
     }
 }
