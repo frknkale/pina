@@ -151,7 +151,7 @@
 }
 
 /* Restaurant Header */
-.restaurant-header {
+.restaurant-h {
   position: fixed;
   top: 64px;
   left: 0;
@@ -164,6 +164,7 @@
   padding: 0 2rem;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
   z-index: 999;
+  gap: 1rem;
 }
 
 .restaurant-header h2 {
@@ -303,6 +304,13 @@
   border-radius: 5px;
   cursor: pointer;
   transition: background-color 0.2s ease;
+}
+
+
+.order-now-section{
+  background: #c0c0c0;
+
+
 }
 
 .meal-card-add-button:hover {

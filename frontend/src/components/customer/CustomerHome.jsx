@@ -8,18 +8,6 @@ import RestaurantService from '../services/restaurantService';
 import OrderService from '../services/orderService';
 
 
-const example_rest = {
-  username:"srdoner",active:false,name:"Sr Doner","description":" tavuk donerci",address:"batıkent","rating":2,"businessHours":"10:00 - 22:00","approved":true,"deliveryRange":6}
-
-
-const example_place_order = {    
-  totalAmount :35 ,
-  deliveryAddress : "Ankara",
-  customerId : 3,
-  restaurantId : 4,
-  courierId : 9}
-
-
 
 
 
@@ -59,16 +47,17 @@ const CustomerHome = () => {
       });
   }, [customerId]);
 
-  //filters restaurant according to query
-  const handleSearch = () => {
+
+
+  useEffect(() => {
     RestaurantService.searchRestaurants(searchQuery)
-      .then(response => {
-        setRestaurants(response.data);
-      })
-      .catch(error => {
-        console.error("Error searching restaurants:", error);
-      });
-  };
+    .then(response => {
+      setRestaurants(response.data);
+    })
+    .catch(error => {
+      console.error("Error searching restaurants:", error);
+    })}  ,[searchQuery]
+  )
   
   
    
@@ -88,6 +77,10 @@ const CustomerHome = () => {
     });
   };
    */
+
+  const goToPlaceOrder = () => {
+    navigate('/customer/place-order');
+  }
 
   // before navigating to page we need restaurant id and customer id 
   const handleRestaurantClick = (restaurantId) => {
@@ -119,14 +112,17 @@ const CustomerHome = () => {
             onChange={(e) => setSearchQuery(e.target.value)}
             className="search-input"
           />
-          <button className="search-button" onClick={handleSearch} >
-            <span>🔍</span>
-          </button>
+          <span>🔍 </span>
         </div>
       </div>
       <div className="header-right">
+        <div className="order-now-section">
+            <button>
+              Track Order
+            </button>
+        </div>
         <div className="">
-          <button className="cart-button">
+          <button className="cart-button" onClick={goToPlaceOrder}>
             <span>🛒</span>
             {/*<span className="item-count">0 tl | 0 item</span>   BU KISIM DAHA SONRA EKLENECEK*/}
           </button>

@@ -1,5 +1,5 @@
   import React, { useState, useEffect } from 'react';
-  import { useParams, useNavigate } from 'react-router-dom';
+  import { useNavigate } from 'react-router-dom';
   import './CustomerOrder.css';
   import MealOrderPopup from './MealOrderPopup';
 
@@ -10,14 +10,19 @@
   const CustomerOrder = () => {
 
 
+    const navigate = useNavigate(); // to go placing order page
+
     const [searchQuery, setSearchQuery] = useState('');
     const [customer , setCustomer] = useState({});
     const [restaurant , setRestaurant] = useState({});
     const [menuitems, setMenuItems] = useState([]);
+    const [filteredItems, setFilteredItems] = useState([]); // what you actually render
 
     const [cartItems, setCartItems] = useState([]);  // keeping items on frontendside  count - reset , ekstradan quantity özelliğiyle ekleniyor
 
     const [selectedMeal, setSelectedMeal] = useState(null); // güncel olarak seçilmiş olan menu anlamında pop-up yani
+
+    const[totalpriceandItem,setTotalPriceandItem] = useState([0,0])
 
 
     const restaurantid = localStorage.getItem('restaurantid');
@@ -55,14 +60,50 @@
       if (restaurantid) {
         RestaurantService.getRestaurantMenu(restaurantid)
           .then(response => {
-            setMenuItems(response.data);
+            setMenuItems(response.data);  // this will act like master we are not changing that again
+            setFilteredItems(response.data);
             console.log('Menu items data:', response.data);
           })
           .catch(error => {
             console.error("Error fetching customer:", error);
           });
       }
-    }, []);
+    }, []); 
+
+    //updates current total and item Array when AddtoCartActivated so whenCartItems changed
+    useEffect(() => {
+        // Calculate total items and total price based on cartItems
+        const totalItems = cartItems.reduce((total, item) => total + (item.quantity || 1), 0);
+        const totalPrice = cartItems
+          .reduce((total, item) => total + (item.price * (item.quantity || 1)), 0)
+          .toFixed(2);
+
+        // Update the state with the new values
+        setTotalPriceandItem([parseFloat(totalPrice), totalItems]);
+   
+
+    },[cartItems])
+
+
+
+    // Applying filter for mealitems based on search 
+      //filters restaurant according to query
+    useEffect(() => {
+      const q = searchQuery.trim().toLowerCase();
+      if (!q) {
+        // reset to full list whenever the box is empty
+        setFilteredItems(menuitems);
+      } else {
+        setFilteredItems(
+          menuitems.filter(item =>
+            item.name.toLowerCase().includes(q)
+          )
+        );
+      }
+    }, [searchQuery]);
+    
+      
+
 
 
 
@@ -90,20 +131,23 @@
         // Add new item
         return [...prevItems, mealWithOptions];
       });
+
+   
     };
+
+
 
 
     const handlePlaceOrder = () => {
-      //Order Items kısmı
-
-
-      OrderService.placeOrder(customerId,restaurantid,customer.address,)
-
-
-
-
+      //Setting cartItems and navigating to localStorage also I already have customer and restaurant id's
+      localStorage.setItem('cartItems', JSON.stringify(cartItems));
+      localStorage.setItem('customer',JSON.stringify(customer));
+      localStorage.setItem('restaurant',JSON.stringify(restaurant));
+      localStorage.setItem('totalprice',totalpriceandItem[0]);
+      navigate('/customer/place-order');
 
     };
+   
 
 
 
@@ -175,19 +219,22 @@
                 type="text" 
                 placeholder="Name or Category Of the Meal"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => { setSearchQuery(e.target.value)}}
                 className="search-input"
               />
-              <button className="search-button">
-                <span>🔍</span>
-              </button>
+              <span>🔍</span>
             </div>
           </div>
           <div className="header-right">
+            <div className="order-now-section">
+            <button>
+              Track Order
+            </button>
+            </div>
             <div className="cart-section">
               <button className="cart-button" onClick={handlePlaceOrder}>
                 <span>🛒</span>
-                <span className="item-count">{getTotalPrice()} tl | {getTotalItems()} item</span>
+                <span className="item-count">{totalpriceandItem[0]} tl | {totalpriceandItem[1]} item</span>
               </button>
               <button className="reset-cart-button" onClick={resetCart}>
               Reset Basket
@@ -197,14 +244,15 @@
         </header>
 
         {/* Restaurant Name */}
-        <div className="restaurant-header">
-          <h2>{restaurant.name}</h2>
+        <div className="restaurant-h">
+          <h2>Restaurant : {restaurant.name}</h2> 
+          <h4>{restaurant.cuisineType}</h4>
         </div>
 
             {/* Main Content */}
         <main className="main-content">
         <section className="meals-grid">
-          {menuitems.map((meal) => (
+          {filteredItems.map((meal) => (
             <div key={meal.id} className="meal-card" onClick={() => handleMealClick(meal)} >
               <div className="meal-image">
                 {meal.imageUrl && meal.imageUrl.startsWith('https') ? 
@@ -233,7 +281,7 @@
                       className="meal-card-add-button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        handleAddToCart({...meal , quantity : 1 , customizationNote : ''});
+                        handleAddToCart(meal,1,"");
                       }}
                     >
                       +

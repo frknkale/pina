@@ -8,6 +8,7 @@ import com.bbm.backend.repositories.CourierRepository;
 import com.bbm.backend.repositories.MenuItemRepository;
 import com.bbm.backend.repositories.RestaurantRepository;
 import com.bbm.backend.services.abstractions.IRestaurantService;
+import com.bbm.backend.util.PasswordUtil;
 import com.bbm.backend.utils.enums.CuisineType;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -176,8 +177,9 @@ public class RestaurantService implements IRestaurantService {
     }
 
     @Override
-    public Restaurant save(Restaurant user) {
-        return restaurantRepository.save(user);
+    public Restaurant save(Restaurant restaurant) {
+        restaurant.setPassword(PasswordUtil.encode(restaurant.getPassword()));
+        return restaurantRepository.save(restaurant);
     }
 
     @Override

@@ -13,11 +13,7 @@ const MealOrderPopup = ({ meal, onClose, onAddToCart }) => {
 
 
   const handleAddToCart = () => {
-    onAddToCart({
-      ...meal,
-      quantity,
-      customizationNote
-    });
+    onAddToCart(meal,quantity,customizationNote);
     onClose();
   };
 
