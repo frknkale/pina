@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
 import './CourierHome.css';
+import CourierService from "../services/courierService";
 
 const CourierHome = ({ onLogout }) => {
     const [user, setUser] = useState(null);
@@ -13,16 +13,17 @@ const CourierHome = ({ onLogout }) => {
     const navigate = useNavigate();
 
     useEffect(() => {
-        const username = JSON.parse(localStorage.getItem('user'))?.username;
+        const userId = localStorage.getItem('userId');
+        const accountType = localStorage.getItem('accountType');
 
-        if (!username) {
+        if (!userId || accountType !== 'courier') {
             navigate('/login');
             return;
         }
 
         const fetchCourier = async () => {
             try {
-                const res = await axios.get(`/api/couriers/username?username=${username}`);
+                const res = await CourierService.getCourier(userId);
                 const courier = res.data;
 
                 if (courier) {
@@ -30,7 +31,7 @@ const CourierHome = ({ onLogout }) => {
                     setAvailability(courier.available);
                     setUser(courier);
 
-                    const deliveryRes = await axios.get(`/api/couriers/${courier.id}/deliveries`);
+                    const deliveryRes = await CourierService.getCourierDeliveries(courierId);
                     setDeliveries(deliveryRes.data);
                 } else {
                     console.error("Courier not found.");
@@ -47,7 +48,7 @@ const CourierHome = ({ onLogout }) => {
 
     const toggleAvailability = async () => {
         try {
-            await axios.put(`/api/couriers/${courierId}/availability?available=${!availability}`);
+            await CourierService.setAvailability(courierId,!availability);
             setAvailability(!availability);
         } catch (err) {
             console.error('Failed to toggle availability:', err);
@@ -74,7 +75,9 @@ const CourierHome = ({ onLogout }) => {
             <main className="main-content">
                 <div className="content-header">
                     <h2>Your Deliveries</h2>
-                    <button className="availability-toggle" onClick={toggleAvailability}>
+                    <button
+                        className={`availability-toggle ${availability ? 'offline' : 'online'}`}
+                        onClick={toggleAvailability}>
                         {availability ? 'Go Offline' : 'Go Online'}
                     </button>
                 </div>
@@ -88,10 +91,12 @@ const CourierHome = ({ onLogout }) => {
                         {deliveries.map(order => (
                             <div className="delivery-card" key={order.id}>
                                 <h3>Order #{order.id}</h3>
-                                <p><strong>Customer:</strong> {order.customer?.username}</p>
-                                <p><strong>Restaurant:</strong> {order.restaurant?.name}</p>
+                                <p><strong>Customer:</strong> {order.customerName}</p>
+                                <p><strong>Restaurant:</strong> {order.restaurantName}</p>
                                 <p><strong>Status:</strong> {order.orderStatus}</p>
                                 <p><strong>Ordered at:</strong> {new Date(order.orderTime).toLocaleString()}</p>
+                                <p><strong>Cart Total:</strong> {order.totalAmount}</p>
+                                <p><strong>Delivery Address:</strong> {order.deliveryAddress}</p>
                             </div>
                         ))}
                     </div>

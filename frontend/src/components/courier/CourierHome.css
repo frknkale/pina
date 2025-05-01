@@ -40,7 +40,9 @@
 }
 
 .username {
-    font-weight: 500;
+    font-size: 1rem;
+    font-weight: 650;
+    color: #ee52ff;
 }
 
 .logout-button {
@@ -109,3 +111,20 @@
     margin: 0.4rem 0;
     color: #555;
 }
+
+.availability-toggle.online {
+    background-color: #32CD32;
+}
+
+.availability-toggle.online:hover {
+    background-color: #28a428;
+}
+
+.availability-toggle.offline {
+    background-color: #ff4444;
+}
+
+.availability-toggle.offline:hover {
+    background-color: #cc0000;
+}
+
