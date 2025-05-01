@@ -28,6 +28,9 @@ public class AuthController {
 	public ResponseEntity<?> login(@RequestBody Map<String, String> loginRequest) {
 		try {
 			User user = userService.authenticate(loginRequest.get("username"), loginRequest.get("password"));
+			if(user.isBanned()){
+				return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("User is banned.");
+			}
 			String token = jwtService.generateToken(user);
 
 			Map<String, Object> response = new HashMap<>();

@@ -45,7 +45,8 @@ const Login = () => {
       }
     }
     catch (err) {
-      setError(err.response?.data?.message || err.response.data.error || 'Login failed. Please try again.');
+      setError(err.response?.data?.message || err.response?.data?.error ||err.response?.data|| 'Login failed. Please try again.');
+
     }
   };
 

@@ -15,7 +15,7 @@ import OrderService from '../services/orderService';
 const CustomerHome = () => {
   const navigate = useNavigate()
 
-  const customerId = 3; // Login ederken customer'in id'sine erişim olduğunu varsayıyoruz.
+  const customerId = localStorage.getItem("userId"); // Login ederken customer'in id'sine erişim olduğunu varsayıyoruz.
   
   const [searchQuery, setSearchQuery] = useState('');
   const [customer, setCustomer] = useState({});

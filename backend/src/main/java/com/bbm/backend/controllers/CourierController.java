@@ -139,6 +139,7 @@ public class CourierController {
 		dto.setApproved(c.isApproved());
 		dto.setRating(c.getRating());
 		dto.setType(c.getType());
+		dto.setBanned(c.isBanned());
 		return dto;
 	}
 

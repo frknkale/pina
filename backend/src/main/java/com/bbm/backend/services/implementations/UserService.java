@@ -27,4 +27,27 @@ public class UserService {
 	public List<User> findAll() {
 		return userRepository.findAll();
 	}
+	public void banUser(Long id) {
+		if(userRepository.existsById(id)){
+			User user = userRepository.findById(id).get();
+			if(!user.isBanned()){
+				user.setBanned(true);
+				userRepository.save(user);
+			}
+		}
+		return;
+
+	}
+	public void unbanUser(Long id) {
+		if(userRepository.existsById(id)){
+			User user = userRepository.findById(id).get();
+			if(user.isBanned()){
+				user.setBanned(false);
+				userRepository.save(user);
+			}
+		}
+		return;
+
+	}
+
 }

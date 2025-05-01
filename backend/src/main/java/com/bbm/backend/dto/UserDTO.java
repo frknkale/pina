@@ -16,5 +16,6 @@ public abstract class UserDTO {
     private String password;
     private String phoneNumber;
     private boolean active;
+    private boolean banned;
     // Important: password is not included in DTO for security reasons
 }

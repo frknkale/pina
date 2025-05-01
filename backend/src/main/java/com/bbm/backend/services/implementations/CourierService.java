@@ -1,6 +1,7 @@
 package com.bbm.backend.services.implementations;
 
 import com.bbm.backend.models.Courier;
+import com.bbm.backend.models.Customer;
 import com.bbm.backend.models.Order;
 import com.bbm.backend.models.Restaurant;
 import com.bbm.backend.repositories.CourierRepository;
