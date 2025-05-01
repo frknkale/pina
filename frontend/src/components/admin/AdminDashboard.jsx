@@ -13,7 +13,42 @@ const AdminDashboard = () => {
   const renderTab = () => {
     switch (activeTab) {
       case 'home':
-        return <div className="empty-content">Welcome to the Home Page</div>;
+        return (
+          <div className="dashboard-cards-container">
+            <div className="dashboard-card">
+              <div className="dashboard-icon">📦</div>
+              <div className="dashboard-info">
+                <div className="dashboard-number">75</div>
+                <div className="dashboard-label">Total Orders</div>
+                <div className="dashboard-change positive">↑ 4% (30 days)</div>
+              </div>
+            </div>
+            <div className="dashboard-card">
+              <div className="dashboard-icon">🚚</div>
+              <div className="dashboard-info">
+                <div className="dashboard-number">357</div>
+                <div className="dashboard-label">Total Delivered</div>
+                <div className="dashboard-change positive">↑ 4% (30 days)</div>
+              </div>
+            </div>
+            <div className="dashboard-card">
+              <div className="dashboard-icon">❌</div>
+              <div className="dashboard-info">
+                <div className="dashboard-number">65</div>
+                <div className="dashboard-label">Total Canceled</div>
+                <div className="dashboard-change negative">↓ 25% (30 days)</div>
+              </div>
+            </div>
+            <div className="dashboard-card">
+              <div className="dashboard-icon">💰</div>
+              <div className="dashboard-info">
+                <div className="dashboard-number">$128</div>
+                <div className="dashboard-label">Total Revenue</div>
+                <div className="dashboard-change negative">↓ 12% (30 days)</div>
+              </div>
+            </div>
+          </div>
+        );
       case 'customers':
         return <AdminCustomers />;
       case 'couriers':

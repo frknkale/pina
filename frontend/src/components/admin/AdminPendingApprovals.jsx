@@ -14,8 +14,8 @@ const PendingApprovals = () => {
         ]);
 
         const merged = [
-          ...couriersRes.data.map(c => ({ ...c, type: 'courier' })),
-          ...restaurantsRes.data.map(r => ({ ...r, type: 'restaurant' })),
+          ...couriersRes.data.map(c => ({ ...c, type: 'courier', displayName: `${c.firstName} ${c.lastName}` })),
+          ...restaurantsRes.data.map(r => ({ ...r, type: 'restaurant', displayName: r.name })),
         ];
 
         setPendingList(merged);
@@ -33,14 +33,14 @@ const PendingApprovals = () => {
       API.get('/admin/pending-restaurants'),
     ]);
     const merged = [
-      ...couriersRes.data.map(c => ({ ...c, type: 'courier' })),
-      ...restaurantsRes.data.map(r => ({ ...r, type: 'restaurant' })),
+      ...couriersRes.data.map(c => ({ ...c, type: 'courier', displayName: `${c.firstName} ${c.lastName}` })),
+      ...restaurantsRes.data.map(r => ({ ...r, type: 'restaurant', displayName: r.name })),
     ];
     setPendingList(merged);
   };
 
   const approve = async (id, type) => {
-    await API.delete(`/admin/approve-${type}/${id}`);
+    await API.put(`/admin/approve-${type}/${id}`);
     refreshData();
   };
 
@@ -58,9 +58,7 @@ const PendingApprovals = () => {
             <th>ID</th>
             <th>Username</th>
             <th>Type</th>
-            <th>Name</th>
             <th>Email</th>
-            <th>Address</th>
             <th>Actions</th>
           </tr>
         </thead>
@@ -69,10 +67,8 @@ const PendingApprovals = () => {
             <tr key={`${item.type}-${item.id}`}>
               <td>{item.id}</td>
               <td>{item.username}</td>
-              <td>{item.type}</td>
-              <td>{item.name || `${item.firstName} ${item.lastName}`}</td>
+              <td>{item.type === 'courier' ? 'Courier' : item.type === 'restaurant' ? 'Restaurant' : 'Unknown'}</td>
               <td>{item.email}</td>
-              <td>{item.address}</td>
               <td>
               <button className="approve-btn" onClick={() => approve(item.id, item.type)}>Approve</button>
               <button className="reject-btn" onClick={() => reject(item.id, item.type)}>Reject</button>

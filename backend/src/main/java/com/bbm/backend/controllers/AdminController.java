@@ -58,6 +58,7 @@ public class AdminController {
                 .toList();
         return ResponseEntity.ok(customers);
     }
+    
 
     @GetMapping("/couriers")
     public ResponseEntity<List<CourierDTO>> getAllCouriers() {
@@ -105,6 +106,49 @@ public class AdminController {
                 })
                 .toList();
         return ResponseEntity.ok(restaurants);
+    }
+
+    @GetMapping("/restaurants/{id}")
+    public ResponseEntity<RestaurantDTO> getRestaurant(@PathVariable Long id) {
+        return restaurantService.findById(id)
+            .map(restaurant -> {
+                RestaurantDTO dto = new RestaurantDTO();
+                dto.setId(restaurant.getId());
+                dto.setUsername(restaurant.getUsername());
+                dto.setEmail(restaurant.getEmail());
+                dto.setBanned(restaurant.isBanned());
+                dto.setName(restaurant.getName());
+                dto.setDescription(restaurant.getDescription());
+                dto.setAddress(restaurant.getAddress());
+                dto.setCuisineType(restaurant.getCuisineType());
+                dto.setRating(restaurant.getRating());
+                dto.setBusinessHours(restaurant.getBusinessHours());
+                dto.setApproved(restaurant.isApproved());
+                dto.setDeliveryRange(restaurant.getDeliveryRange());
+                return ResponseEntity.ok(dto);
+            })
+            .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/couriers/{id}")
+    public ResponseEntity<CourierDTO> getCourier(@PathVariable Long id) {
+        return courierService.findById(id)
+            .map(courier -> {
+                CourierDTO dto = new CourierDTO();
+                dto.setId(courier.getId());
+                dto.setUsername(courier.getUsername());
+                dto.setEmail(courier.getEmail());
+                dto.setBanned(courier.isBanned());
+                dto.setFirstName(courier.getFirstName());
+                dto.setLastName(courier.getLastName());
+                dto.setAddress(courier.getAddress());
+                dto.setVehicleInfo(courier.getVehicleInfo());
+                dto.setAvailable(courier.isAvailable());
+                dto.setApproved(courier.isApproved());
+                dto.setRating(courier.getRating());
+                return ResponseEntity.ok(dto);
+            })
+            .orElse(ResponseEntity.notFound().build());
     }
 
     // ==================== Reviews and Orders ====================

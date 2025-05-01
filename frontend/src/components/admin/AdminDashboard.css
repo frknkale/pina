@@ -64,3 +64,18 @@
   font-size: 1.2rem;
   margin-top: 100px;
 }
+.dashboard-cards-container {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr); 
+  gap: 1.5rem;
+  padding: 2rem;
+}
+
+.dashboard-card {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  padding: 1rem 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.05);
+}

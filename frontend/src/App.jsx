@@ -13,6 +13,9 @@ import AdminCustomers from './components/admin/AdminCustomers';
 import AdminReviews from './components/admin/AdminReviews';
 import AdminOrders from './components/admin/AdminOrders';
 import AdminPendingApprovals from './components/admin/AdminPendingApprovals';
+import AdminCustomerDetail from './components/admin/AdminCustomerDetail';
+import AdminRestaurantDetail from './components/admin/AdminRestaurantDetail';
+import AdminCourierDetail from './components/admin/AdminCourierDetail';
 import './App.css';
 
 function App() {
@@ -33,7 +36,9 @@ function App() {
         <Route path="/admin/reviews" element={<AdminReviews />} />
         <Route path="/admin/approvals" element={<AdminPendingApprovals />} />
         <Route path="/admin/orders" element={<AdminOrders />} />
-        
+        <Route path="/admin/customers/:id" element={<AdminCustomerDetail />} />
+        <Route path="/admin/restaurants/:id" element={<AdminRestaurantDetail />} />
+        <Route path="/admin/couriers/:id" element={<AdminCourierDetail />} /> 
       </Routes>
     </Router>
   );

@@ -15,7 +15,6 @@ import java.util.Set;
 public class Courier extends User {
     private String firstName;
     private String lastName;
-    private String password;
     private String address;
     //vehicleInfo class could be implemented
     private String vehicleInfo;
