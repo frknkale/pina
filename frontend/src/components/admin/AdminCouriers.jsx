@@ -42,7 +42,7 @@ const AdminCouriers = () => {
           </tr>
         </thead>
         <tbody>
-          {couriers.map(c => (
+          {couriers.filter(c => c.approved).map(c => (
             <tr key={c.id}>
               <td>{c.id}</td>
               <td>{c.username}</td>

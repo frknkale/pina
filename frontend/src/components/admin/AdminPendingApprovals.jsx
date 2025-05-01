@@ -14,8 +14,8 @@ const PendingApprovals = () => {
         ]);
 
         const merged = [
-          ...couriersRes.data.map(c => ({ ...c, type: 'Courier' })),
-          ...restaurantsRes.data.map(r => ({ ...r, type: 'Restaurant' })),
+          ...couriersRes.data.map(c => ({ ...c, type: 'courier' })),
+          ...restaurantsRes.data.map(r => ({ ...r, type: 'restaurant' })),
         ];
 
         setPendingList(merged);
@@ -33,19 +33,19 @@ const PendingApprovals = () => {
       API.get('/admin/pending-restaurants'),
     ]);
     const merged = [
-      ...couriersRes.data.map(c => ({ ...c, type: 'Courier' })),
-      ...restaurantsRes.data.map(r => ({ ...r, type: 'Restaurant' })),
+      ...couriersRes.data.map(c => ({ ...c, type: 'courier' })),
+      ...restaurantsRes.data.map(r => ({ ...r, type: 'restaurant' })),
     ];
     setPendingList(merged);
   };
 
   const approve = async (id, type) => {
-    await API.put(`/admin/approve-${type}/${id}`);
+    await API.delete(`/admin/approve-${type}/${id}`);
     refreshData();
   };
 
   const reject = async (id, type) => {
-    await API.put(`/admin/reject-${type}/${id}`);
+    await API.delete(`/admin/reject-${type}/${id}`);
     refreshData();
   };
 

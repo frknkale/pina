@@ -44,7 +44,7 @@ const AdminRestaurants = () => {
           </tr>
         </thead>
         <tbody>
-          {restaurants.map(r => (
+          {restaurants.filter(r => r.approved).map(r => (
             <tr key={r.id}>
               <td>{r.id}</td>
               <td>{r.username}</td>

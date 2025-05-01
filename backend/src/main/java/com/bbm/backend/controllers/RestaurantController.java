@@ -208,6 +208,7 @@ public class RestaurantController {
         dto.setBusinessHours(restaurant.getBusinessHours());
         dto.setApproved(restaurant.isApproved());
         dto.setDeliveryRange(restaurant.getDeliveryRange());
+        dto.setBanned(restaurant.isBanned());
         return dto;
     }
 

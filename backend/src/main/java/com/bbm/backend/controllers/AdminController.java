@@ -170,11 +170,13 @@ public class AdminController {
         return ResponseEntity.ok().build();
     }
 
-    @PutMapping("/reject-courier/{id}")
+    @DeleteMapping("/reject-courier/{id}")
     public ResponseEntity<Void> rejectCourier(@PathVariable Long id) {
-        courierService.rejectCourier(id);
-        return ResponseEntity.ok().build();
+        courierService.deleteById(id); 
+        return ResponseEntity.noContent().build();
     }
+
+
 
     @GetMapping("/pending-restaurants")
     public ResponseEntity<List<Restaurant>> getPendingRestaurants() {
@@ -191,10 +193,10 @@ public class AdminController {
         return ResponseEntity.ok().build();
     }
 
-    @PutMapping("/reject-restaurant/{id}")
+    @DeleteMapping("/reject-restaurant/{id}")
     public ResponseEntity<Void> rejectRestaurant(@PathVariable Long id) {
-        restaurantService.rejectRestaurant(id);
-        return ResponseEntity.ok().build();
+        restaurantService.deleteById(id); 
+        return ResponseEntity.noContent().build();
     }
 
 }
