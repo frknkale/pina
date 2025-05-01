@@ -4,6 +4,7 @@ import Login from './components/auth/Login';
 import Register from './components/auth/Register';
 import CustomerHome from './components/customer/CustomerHome';
 import CustomerOrder from './components/customer/CustomerOrder';
+import CustomerPlacingOrder from './components/customer/CustomerPlacingOrder';
 import RestaurantHome from './components/restaurant/RestaurantHome';
 import CourierHome from "./components/courier/CourierHome";
 import './App.css';
@@ -16,6 +17,7 @@ function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/customer" element={<CustomerHome />} />
         <Route path="/customer/restaurant/:restaurantId" element={<CustomerOrder />} />
+        <Route path="/customer/place-order" element={<CustomerPlacingOrder />} />
         <Route path="/restaurant" element={<RestaurantHome />} />
         <Route path="/courier" element={<CourierHome />} />
         <Route path="/" element={<Navigate to="/login" replace />} />

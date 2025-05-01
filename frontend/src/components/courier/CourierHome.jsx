@@ -31,9 +31,8 @@ const CourierHome = ({ onLogout }) => {
                     setAvailability(courier.available);
                     setUser(courier);
 
-                    const deliveryRes = await CourierService.getCourierDeliveries(courier.id);
+                    const deliveryRes = await CourierService.getCourierDeliveries(courierId);
                     setDeliveries(deliveryRes.data);
-                    setLoading(false);
                 } else {
                     console.error("Courier not found.");
                     setLoading(false);
