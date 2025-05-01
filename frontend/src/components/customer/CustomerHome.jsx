@@ -1,73 +1,84 @@
-import React, { useState } from 'react';
+import React, { useState , useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './CustomerHome.css';
+import axios from 'axios';
+
+import CustomerService from '../services/customerService'
+import RestaurantService from '../services/restaurantService';
+import OrderService from '../services/orderService';
+
+
+const example_rest = {
+  username:"srdoner",active:false,name:"Sr Doner",description:"tavuk donerci",address:"batıkent",rating:2,businessHours:"10:00 - 22:00",approved:true,deliveryRange:6}
+
+
+const example_place_order = {    
+  totalAmount :35 ,
+  deliveryAddress : "Ankara",
+  customerId : 3,
+  restaurantId : 4,
+  courierId : 9}
+
+
+
+
+
 
 const CustomerHome = () => {
-  const navigate = useNavigate();
-  const [user, setUser] = useState(JSON.parse(localStorage.getItem('user')) || {});
+  const navigate = useNavigate()
+
+  const customerId = localStorage.getItem('userId'); // Login ederken customer'in id'sine erişim olduğunu varsayıyoruz.
+  
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [customer, setCustomer] = useState({});
+  const [restaurants , setRestaurants] = useState([]);
 
-  const categories = [
-    { id: 'all', name: 'All' },
-    { id: 'fastfood', name: 'Fast Food' },
-    { id: 'traditional', name: 'Traditional' },
-    { id: 'desserts', name: 'Desserts' },
-    { id: 'beverages', name: 'Beverages' },
-    { id: 'healthy', name: 'Healthy' }
-  ];
 
-  const mockRestaurants = [
-    {
-      id: 1,
-      name: 'Name Of The Restaurant',
-      rating: 4.5,
-      isFavorite: true,
-      category: 'fastfood',
-      image: 'placeholder'
-    },
-    {
-      id: 2,
-      name: 'Name Of The Restaurant',
-      rating: 4.2,
-      isFavorite: false,
-      category: 'traditional',
-      image: 'placeholder'
-    },
-    {
-      id: 3,
-      name: 'Name Of The Restaurant',
-      rating: 4.8,
-      isFavorite: true,
-      category: 'desserts',
-      image: 'placeholder'
-    },
-    {
-      id: 4,
-      name: 'Name Of The Restaurant',
-      rating: 4.0,
-      isFavorite: false,
-      category: 'beverages',
-      image: 'placeholder'
-    },
-    {
-      id: 5,
-      name: 'Name Of The Restaurant',
-      rating: 4.6,
-      isFavorite: false,
-      category: 'healthy',
-      image: 'placeholder'
-    },
-    {
-      id: 6,
-      name: 'Name Of The Restaurant',
-      rating: 4.3,
-      isFavorite: true,
-      category: 'fastfood',
-      image: 'placeholder'
-    }
-  ];
 
+
+
+  // listing restaurants
+  useEffect(() => {
+    axios.get("http://localhost:8080/api/restaurants")
+      .then(response => {
+        setRestaurants(response.data);
+      })
+      .catch(error => {
+        console.error("Error fetching restaurants:", error);
+      });
+  }, []);
+
+  // reach current customer 
+  useEffect(() => {
+    CustomerService.getCustomer(customerId)
+      .then(response => {
+        setCustomer(response.data);
+      })
+      .catch(error => {
+        console.error("Failed to fetch customer:", error);
+      });
+  }, [customerId]);
+
+  //filters restaurant according to query
+  const handleSearch = () => {
+    RestaurantService.searchRestaurants(searchQuery)
+      .then(response => {
+        setRestaurants(response.data);
+      })
+      .catch(error => {
+        console.error("Error searching restaurants:", error);
+      });
+  };
+  
+  
+   
+  useEffect(() => {
+    console.log(`Customer name is: ${customer.firstName}`);
+  }, [customer]);
+
+ 
+  
+   /*
   const toggleFavorite = (restaurantId) => {
     const updatedRestaurants = mockRestaurants.map(restaurant => {
       if (restaurant.id === restaurantId) {
@@ -76,102 +87,88 @@ const CustomerHome = () => {
       return restaurant;
     });
   };
+   */
 
-  const filteredRestaurants = selectedCategory === 'all' 
-    ? mockRestaurants 
-    : mockRestaurants.filter(restaurant => restaurant.category === selectedCategory);
-
+  // before navigating to page we need restaurant id and customer id 
   const handleRestaurantClick = (restaurantId) => {
+    localStorage.setItem("customerid" , customerId)
+    localStorage.setItem("restaurantid", restaurantId)
+
     navigate(`/customer/restaurant/${restaurantId}`);
   };
 
+
+
   return (
     <div className="customer-home">
-      {/* Header */}
-      <header className="header">
-        <div className="header-left">
-          <h1>Pina</h1>
+    {/* Header */}
+    <header className="header">
+      <div className="header-left">
+        <h1>Pina</h1>
+        <div className="user-info">
+            <span className="username">{customer.username}</span>
+            <span className="account-type">Customer</span>
         </div>
-        <div className="header-center">
-          <div className="search-bar">
-            <input 
-              type="text" 
-              placeholder="What would you like to have today ..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="search-input"
-            />
-            <button className="search-button">
-              <span>🔍</span>
-            </button>
-          </div>
-        </div>
-        <div className="header-right">
-          <div className="cart-section">
-            <button className="cart-button">
-              <span>🛒</span>
-              <span className="item-count">0 tl | 0 item</span>
-            </button>
-          </div>
-          <div className="user-section">
-            <span className="username">{user.username}</span>
-          </div>
-        </div>
-      </header>
-
-      {/* Category Filter */}
-      <div className="category-filter">
-        {categories.map(category => (
-          <button
-            key={category.id}
-            className={`category-filter-button ${selectedCategory === category.id ? 'active' : ''}`}
-            onClick={() => setSelectedCategory(category.id)}
-          >
-            {category.name}
-          </button>
-        ))}
       </div>
+      <div className="header-center">
+        <div className="search-bar">
+          <input 
+            type="text" 
+            placeholder="What would you like to have today ..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="search-input"
+          />
+          <button className="search-button" onClick={handleSearch} >
+            <span>🔍</span>
+          </button>
+        </div>
+      </div>
+      <div className="header-right">
+        <div className="">
+          <button className="cart-button">
+            <span>🛒</span>
+            {/*<span className="item-count">0 tl | 0 item</span>   BU KISIM DAHA SONRA EKLENECEK*/}
+          </button>
+        </div>
+        
+      </div>
+    </header> 
+   
+   
 
-      {/* Main Content */}
-      <main className="main-content">
-        <h2>Restaurants</h2>
-        <section className="restaurants-grid">
-          {filteredRestaurants.map((restaurant) => (
-            <div 
-              key={restaurant.id} 
-              className="restaurant-card"
-              onClick={() => handleRestaurantClick(restaurant.id)}
-              style={{ cursor: 'pointer' }}
-            >
-              <div className="meal-section-tag">Meal Section</div>
-              <div className="restaurant-image">
-                <div className="placeholder-image">
-                  Restaurant Photo
-                </div>
-              </div>
-              <div className="restaurant-info">
-                <div className="restaurant-name-heart">
-                  <h3>{restaurant.name}</h3>
-                  <button 
-                    className={`heart-button ${restaurant.isFavorite ? 'active' : ''}`}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      toggleFavorite(restaurant.id);
-                    }}
-                  >
-                    ♥
-                  </button>
-                </div>
-                <div className="restaurant-rating">
-                  Rating : {restaurant.rating} / 5
-                </div>
+    {/* Main Content */}
+    <main className="main-content">
+      <h2>Restaurants</h2>
+      <hr/>
+      <section className="restaurants-grid">
+        {restaurants.map((restaurant) => (
+          <div 
+            key={restaurant.id} 
+            className="restaurant-card"
+            onClick={() => handleRestaurantClick(restaurant.id)}
+            style={{ cursor: 'pointer' }}
+          >
+            <div className="meal-section-tag">Meal Section</div>
+            <div className="restaurant-image">
+              <div className="placeholder-image">
+                Restaurant Photo
               </div>
             </div>
-          ))}
-        </section>
-      </main>
-    </div>
-  );
+            <div className="restaurant-info">
+              <div className="restaurant-name-heart">
+                <h3>{restaurant.name}</h3>
+              </div>
+              <div className="restaurant-rating">
+                Rating : {restaurant.rating} / 5
+              </div>
+            </div>
+          </div>
+        ))}
+      </section>
+    </main>
+  </div>
+  ); 
 };
 
 export default CustomerHome; 

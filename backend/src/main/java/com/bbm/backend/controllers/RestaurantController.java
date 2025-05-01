@@ -129,11 +129,13 @@ public class RestaurantController {
 
     @PostMapping("/{id}/menu")
     public ResponseEntity<Void> addMenuItem(@PathVariable Long id, @RequestBody MenuItemDTO menuItemDTO) {
-        if (restaurantService.findById(id).isEmpty()) {
+        Optional<Restaurant> optionalRestaurant = restaurantService.findById(id);
+        if (optionalRestaurant.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
 
         MenuItem menuItem = convertToMenuItemEntity(menuItemDTO);
+//        menuItem.setRestaurant(optionalRestaurant.get());
         restaurantService.addMenuItem(id, menuItem);
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }

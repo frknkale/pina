@@ -112,12 +112,16 @@ public class OrderService implements IOrderService {
             throw new IllegalStateException("Courier is not available");
         }
 
-        // Check if courier is registered with the restaurant
-        if (!courier.getRestaurants().contains(order.getRestaurant())) {
-            throw new IllegalStateException("Courier is not registered with the restaurant");
-        }
+
+//        if (!courier.getRestaurants().contains(order.getRestaurant())) {
+//            throw new IllegalStateException("Courier is not registered with the restaurant");
+//        }
 
         order.setCourier(courier);
+        List<Order> deliveries = courier.getDeliveries();
+        deliveries.add(order);
+        courier.setDeliveries(deliveries);
+        courierRepository.save(courier);
         orderRepository.save(order);
     }
 
