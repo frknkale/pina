@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import RestaurantService from '../services/restaurantService';
+import OrderService from '../services/orderService'; // make sure this import exists
 import './RestaurantHome.css';
 
 const RestaurantHome = () => {
@@ -24,16 +25,26 @@ const RestaurantHome = () => {
       .catch((err) => console.error('Failed to fetch menu:', err));
   }, [userId]);
 
+  const [orders, setOrders] = useState([]);
+
+  useEffect(() => {
+    if (userId) {
+      OrderService.getOrdersByRestaurant(userId)
+        .then(res => setOrders(res.data))
+        .catch(err => console.error('Failed to fetch orders:', err));
+    }
+  }, [userId]);
+
+
   const categories = ['Pizza', 'Hamburger'];
+
 
   const handleLogout = () => {
     localStorage.removeItem('user');
     navigate('/login');
   };
 
-  const handleTrackOrders = () => {
-    navigate('/restaurant/orders');
-  };
+  
 
   const handleInfoChange = (field, value) => {
     setRestaurantInfo((prev) => ({
@@ -60,6 +71,20 @@ const RestaurantHome = () => {
       )
     );
   };
+
+  const handleStatusChange = (orderId, newStatus) => {
+    OrderService.updateOrderStatus(orderId, newStatus)
+      .then(() => {
+        alert('Order status updated!');
+        return OrderService.getOrdersByRestaurant(userId);
+      })
+      .then(res => setOrders(res.data))
+      .catch(err => {
+        console.error('Failed to update status:', err);
+        alert('Could not update order status.');
+      });
+  };
+  
 
   const addMenuItem = () => {
     const tempId = Date.now();
@@ -128,9 +153,7 @@ const RestaurantHome = () => {
         <div className="logo">Pina</div>
         <div className="header-right">
           <input type="text" placeholder="Username" value={user.username} readOnly />
-          <button className="track-orders" onClick={handleTrackOrders}>Track Orders</button>
           <div className="header-buttons">
-            <button className="order-history">Order History</button>
             <button className="logout" onClick={handleLogout}>Log Out</button>
           </div>
         </div>
@@ -228,6 +251,37 @@ const RestaurantHome = () => {
             })
           )}
         </section>
+        <section className="orders-section">
+          <div className="orders-header">
+            <h2>Incoming Orders</h2>
+          </div>
+
+          {orders.length === 0 ? (
+            <p>No orders yet.</p>
+          ) : (
+            <div className="order-list">
+              {orders.map(order => (
+                <div key={order.id} className="order-card">
+                  <div><strong>Order ID:</strong> {order.id}</div>
+                  <div><strong>Customer:</strong> {order.customerId}</div>
+                  <div><strong>Address:</strong> {order.deliveryAddress}</div>
+                  <div><strong>Status:</strong> {order.orderStatus}</div>
+
+                  <select
+                    value={order.orderStatus}
+                    onChange={(e) => handleStatusChange(order.id, e.target.value)}
+                  >
+                    {['PENDING', 'PREPARING', 'READY_FOR_PICKUP', 'PICKED_UP', 'DELIVERED', 'CANCELLED'].map(status => (
+                      <option key={status} value={status}>{status}</option>
+                    ))}
+                  </select>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        
       </main>
     </div>
   );

@@ -46,6 +46,12 @@ const OrderService = {
         return API.put(`/orders/${id}/status?status=${status}`);
     },
 
+    // Get available couriers for an order
+    getAvailableCouriers: (orderId) => {
+        return API.get(`/orders/${orderId}/available-couriers`);
+    },
+
+
     // Assign courier to order
     assignCourier: (orderId, courierId) => {
         return API.put(`/orders/${orderId}/assign-courier/${courierId}`);
