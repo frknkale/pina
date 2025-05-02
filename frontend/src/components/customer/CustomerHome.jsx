@@ -6,6 +6,7 @@ import axios from 'axios';
 import CustomerService from '../services/customerService'
 import RestaurantService from '../services/restaurantService';
 import OrderService from '../services/orderService';
+import CustomerTrackOrder from './CustomerTrackOrder';
 
 
 
@@ -34,6 +35,9 @@ const CustomerHome = () => {
       .catch(error => {
         console.error("Error fetching restaurants:", error);
       });
+
+    
+      setRestaurants(restaurants.map(item => {item.name = item.username}));
   }, []);
 
   // reach current customer 
@@ -82,6 +86,12 @@ const CustomerHome = () => {
     navigate('/customer/place-order');
   }
 
+  const handleTrackOrderClick = () => {
+    navigate('/customer/track-order');
+  }
+
+
+
   // before navigating to page we need restaurant id and customer id 
   const handleRestaurantClick = (restaurantId) => {
     localStorage.setItem("customerid" , customerId)
@@ -99,7 +109,7 @@ const CustomerHome = () => {
       <div className="header-left">
         <h1>Pina</h1>
         <div className="user-info">
-            <span className="username">{customer.username}</span>
+            <span className="username">{customer.firstName}</span>
             <span className="account-type">Customer</span>
         </div>
       </div>
@@ -116,7 +126,7 @@ const CustomerHome = () => {
         </div>
       </div>
       <div className="header-right">
-        <div className="order-now-section">
+        <div className="order-now-section" onClick={handleTrackOrderClick}>
             <button>
               Track Order
             </button>

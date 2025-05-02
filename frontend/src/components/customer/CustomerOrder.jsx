@@ -209,7 +209,7 @@
           <div className="header-left">
             <h1>Pina</h1>
             <div className="user-info">
-              <span className="username">{customer.username}</span>
+              <span className="username">{customer.firstName}</span>
               <span className="account-type">Customer</span>
             </div>
           </div>

@@ -11,7 +11,8 @@ const Register = () => {
     accountType: '',
     username: '',
     password: '',
-    nameAndSurname: '',
+    firstName: '',
+    name: '',
     email: '',
     phoneNumber: '',
     address: ''
@@ -42,15 +43,25 @@ const Register = () => {
     try {
       let res;
 
-      switch (formData.accountType) {
+      let finalData = { ...formData };
+
+      // Patch 'firstName' before submission
+      if (formData.accountType === 'customer' || formData.accountType === 'courier') {
+        finalData.firstName = formData.name;
+      }
+  
+
+
+
+      switch (finalData.accountType) {
         case 'customer':
-          res = await CustomerService.createCustomer(formData);
+          res = await CustomerService.createCustomer(finalData);
           break;
         case 'restaurant':
-          res = await RestaurantService.createRestaurant(formData);
+          res = await RestaurantService.createRestaurant(finalData);
           break;
         case 'courier':
-          res = await CourierService.createCourier(formData);
+          res = await CourierService.createCourier(finalData);
           break;
         default:
           throw new Error('Invalid account type');
@@ -130,11 +141,11 @@ const Register = () => {
                         />
                       </div>
                       <div className="form-group">
-                        <label>Name and Surname</label>
+                        <label>Name</label>
                         <input
                             type="text"
-                            name="nameAndSurname"
-                            value={formData.nameAndSurname}
+                            name="name"
+                            value={formData.name}
                             onChange={handleChange}
                             className="input-field"
                             required
@@ -143,7 +154,7 @@ const Register = () => {
                       <div className="form-group">
                         <label>Email</label>
                         <input
-                            type="email"
+                            type="text"
                             name="email"
                             value={formData.email}
                             onChange={handleChange}

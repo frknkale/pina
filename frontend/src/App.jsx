@@ -5,6 +5,7 @@ import Register from './components/auth/Register';
 import CustomerHome from './components/customer/CustomerHome';
 import CustomerOrder from './components/customer/CustomerOrder';
 import CustomerPlacingOrder from './components/customer/CustomerPlacingOrder';
+import CustomerTrackOrder from './components/customer/CustomerTrackOrder';
 import RestaurantHome from './components/restaurant/RestaurantHome';
 import CourierHome from "./components/courier/CourierHome";
 import AdminDashboard from './components/admin/AdminDashboard';
@@ -19,6 +20,7 @@ import AdminRestaurantDetail from './components/admin/AdminRestaurantDetail';
 import AdminCourierDetail from './components/admin/AdminCourierDetail';
 import './App.css';
 
+
 function App() {
   return (
     <Router>
@@ -28,6 +30,7 @@ function App() {
         <Route path="/customer" element={<CustomerHome />} />
         <Route path="/customer/restaurant/:restaurantId" element={<CustomerOrder />} />
         <Route path="/customer/place-order" element={<CustomerPlacingOrder />} />
+        <Route path="/customer/track-order" element={<CustomerTrackOrder />} />
         <Route path="/restaurant" element={<RestaurantHome />} />
         <Route path="/courier" element={<CourierHome />} />
         <Route path="/" element={<Navigate to="/login" replace />} />
