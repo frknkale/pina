@@ -135,9 +135,10 @@ public class RestaurantController {
         }
 
         MenuItem menuItem = convertToMenuItemEntity(menuItemDTO);
-//        menuItem.setRestaurant(optionalRestaurant.get());
+        menuItem.setRestaurant(optionalRestaurant.get());
         restaurantService.addMenuItem(id, menuItem);
         return ResponseEntity.status(HttpStatus.CREATED).build();
+
     }
 
     @PutMapping("/{id}/menu/{itemId}")

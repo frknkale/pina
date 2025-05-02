@@ -13,4 +13,12 @@ public class MenuItemDTO {
     private CuisineType category;
     private String imageUrl;
     private Long restaurantId;
+
+    public Long getRestaurantId() {
+        return restaurantId;
+    }
+    public void setRestaurantId(Long restaurantId) {
+        this.restaurantId = restaurantId;
+    }
+
 }
