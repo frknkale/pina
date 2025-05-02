@@ -117,6 +117,7 @@ public class CustomerController {
         dto.setAddress(customer.getAddress());
         dto.setRating(customer.getRating());
         dto.setType(customer.getType());
+        dto.setBanned(customer.isBanned());
         return dto;
     }
 

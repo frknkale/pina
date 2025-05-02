@@ -18,6 +18,8 @@ const CustomerPlacingOrder = () => {
 
     const [total ,setTotal] = useState(0);
 
+    const [noteToCourier, setNoteToCourier] = useState('');
+
 
 
     useEffect(() => {
@@ -78,11 +80,13 @@ const CustomerPlacingOrder = () => {
     }, [orderItems]);
 
 
-    const handlePlaceOrder = () => {
-    OrderService.placeOrder(customer.id , restaurant.id , customer.address,orderItems)
-    console.log("order is placed.")
-    localStorage.removeItem(orderItems);
-
+    const handlePlaceOrder = async () => {
+        const res = await OrderService.placeOrder(customer.id, restaurant.id, customer.address, orderItems);
+        const order = res.data
+        await OrderService.setOrderNote(order.id, noteToCourier);
+        console.log("order is placed.")
+        localStorage.setItem("cartItems", []);
+        setOrderItems([]);
     };
 
 
@@ -121,6 +125,14 @@ const CustomerPlacingOrder = () => {
                 </li>
               ))}
             </ul>
+              <div className="courier-note">
+                  <h3>Note To Courier</h3>
+                  <textarea
+                      placeholder="Add any instructions for the courier..."
+                      value={noteToCourier}
+                      onChange={(e) => setNoteToCourier(e.target.value)}
+                  />
+              </div>
             <div className="order-total">
               <strong>Total:</strong> {total} TL
             </div>

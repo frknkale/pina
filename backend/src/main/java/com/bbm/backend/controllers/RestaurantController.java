@@ -212,6 +212,7 @@ public class RestaurantController {
         dto.setApproved(restaurant.isApproved());
         dto.setDeliveryRange(restaurant.getDeliveryRange());
         dto.setType(restaurant.getType());
+        dto.setBanned(restaurant.isBanned());
         return dto;
     }
 

@@ -18,7 +18,7 @@ public class Customer extends User {
     private String address;
     private double rating;
 
-    @OneToMany(mappedBy = "customer")
+    @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Order> orders;
 
     @OneToMany(mappedBy = "customer")

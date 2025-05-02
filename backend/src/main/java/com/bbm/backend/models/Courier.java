@@ -25,7 +25,7 @@ public class Courier extends User {
     @ManyToMany(mappedBy = "registeredCouriers")
     private Set<Restaurant> restaurants;
 
-    @OneToMany(mappedBy = "courier")
+    @OneToMany(mappedBy = "courier", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Order> deliveries;
 
     @OneToMany(mappedBy = "courier")

@@ -98,3 +98,39 @@
     opacity: 0.5;
     cursor: not-allowed;
   }
+
+.courier-note {
+  background: white;
+  border: 1px solid #eee;
+  width: 600px;
+  max-width: 600px;
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+.courier-note h3 {
+  font-size: 1.2rem;
+  color: #333;
+  margin: 0 0 1.5rem 0;
+  padding-bottom: 0.75rem;
+  border-bottom: 2px solid #32CD32;
+}
+.courier-note textarea {
+  width: 100%;
+  min-height: 100px;
+  padding: 1rem;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  resize: none;
+  font-family: inherit;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  background: #f8f9fa;
+}
+
+.courier-note textarea:focus {
+  outline: none;
+  border-color: #32CD32;
+  box-shadow: 0 0 0 2px rgba(50, 205, 50, 0.1);
+}

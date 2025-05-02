@@ -2,6 +2,8 @@ package com.bbm.backend.controllers;
 
 import com.bbm.backend.dto.CourierDTO;
 import com.bbm.backend.dto.UserDTO;
+import com.bbm.backend.models.Courier;
+import com.bbm.backend.models.Restaurant;
 import com.bbm.backend.util.JwtService;
 import com.bbm.backend.models.User;
 import com.bbm.backend.services.implementations.UserService;
@@ -28,6 +30,21 @@ public class AuthController {
 	public ResponseEntity<?> login(@RequestBody Map<String, String> loginRequest) {
 		try {
 			User user = userService.authenticate(loginRequest.get("username"), loginRequest.get("password"));
+			if(user.isBanned()){
+				return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("User is banned.");
+			}
+			switch (user.getType()){
+				case "courier":
+					Courier courier = (Courier) user;
+					if(!courier.isApproved())
+						return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("User is not approved.");
+					break;
+				case "restaurant":
+					Restaurant restaurant = (Restaurant) user;
+					if(!restaurant.isApproved())
+						return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("User is not approved.");
+					break;
+			}
 			String token = jwtService.generateToken(user);
 
 			Map<String, Object> response = new HashMap<>();

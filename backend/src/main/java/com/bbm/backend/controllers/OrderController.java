@@ -111,6 +111,16 @@ public class OrderController {
         return ResponseEntity.noContent().build();
     }
 
+    @PutMapping("/note")
+    public ResponseEntity<Void> setOrderNote(@RequestParam Long id, @RequestParam String note) {
+        if (!orderService.findById(id).isPresent()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        orderService.setOrderNote(id, note);
+        return ResponseEntity.noContent().build();
+    }
+
     @PutMapping("/{id}/assign-courier/{courierId}")
     public ResponseEntity<Void> assignCourier(@PathVariable Long id, @PathVariable Long courierId) {
         if (!orderService.findById(id).isPresent()) {
@@ -120,6 +130,17 @@ public class OrderController {
         orderService.assignCourier(id, courierId);
         return ResponseEntity.noContent().build();
     }
+
+    @DeleteMapping("/{id}/unassign-courier")
+    public ResponseEntity<Void> unassignCourier(@PathVariable Long id) {
+        if (!orderService.findById(id).isPresent()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        orderService.unassignCourier(id);
+        return ResponseEntity.noContent().build();
+    }
+
 
     @GetMapping("/{id}/items")
     public ResponseEntity<List<OrderItemDTO>> getOrderItems(@PathVariable Long id) {
@@ -148,7 +169,8 @@ public class OrderController {
         dto.setCustomerId(order.getCustomer().getId());
         dto.setRestaurantId(order.getRestaurant().getId());
 
-        dto.setCustomerName(order.getCustomer().getFirstName() + " " + order.getCustomer().getLastName());
+        dto.setCustomerName(order.getCustomer().getFirstName());
+//        dto.setCustomerName(order.getCustomer().getFirstName() + " " + order.getCustomer().getLastName());
         dto.setRestaurantName(order.getRestaurant().getName());
 
         if (order.getCourier() != null) {
