@@ -135,7 +135,7 @@ public class RestaurantController {
         }
 
         MenuItem menuItem = convertToMenuItemEntity(menuItemDTO);
-//        menuItem.setRestaurant(optionalRestaurant.get());
+        menuItem.setRestaurant(optionalRestaurant.get());
         restaurantService.addMenuItem(id, menuItem);
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
@@ -244,6 +244,9 @@ public class RestaurantController {
         dto.setAvailable(menuItem.isAvailable());
         dto.setCategory(menuItem.getCategory());
         dto.setImageUrl(menuItem.getImageUrl());
+        if (menuItem.getRestaurant() != null) {
+            dto.setRestaurantId(menuItem.getRestaurant().getId());
+        }
         return dto;
     }
 
@@ -256,8 +259,9 @@ public class RestaurantController {
         menuItem.setAvailable(dto.isAvailable());
         menuItem.setCategory(dto.getCategory());
         menuItem.setImageUrl(dto.getImageUrl());
-        Optional<Restaurant> restaurant = restaurantService.findById(dto.getRestaurantId());
-        restaurant.ifPresent(menuItem::setRestaurant);
+        Restaurant restaurant = new Restaurant();
+        restaurant.setId(dto.getRestaurantId());
+        menuItem.setRestaurant(restaurant);
         return menuItem;
     }
 
