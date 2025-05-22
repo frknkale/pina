@@ -200,12 +200,12 @@ public class AdminController {
     // ==================== Pending Approvals ====================
 
     @GetMapping("/pending-couriers")
-        public ResponseEntity<List<CourierDTO>> getPendingCouriers() {
-        List<CourierDTO> pendingCouriers = courierService.findAll()
-                .stream()
-                .filter(courier -> !courier.isApproved()).map(this::toCourierDTO)
-                .toList();
-        return ResponseEntity.ok(pendingCouriers);
+    public ResponseEntity<List<CourierDTO>> getPendingCouriers() {
+    List<CourierDTO> pendingCouriers = courierService.findAll()
+            .stream()
+            .filter(courier -> !courier.isApproved()).map(this::toCourierDTO)
+            .toList();
+    return ResponseEntity.ok(pendingCouriers);
     }
 
     @PutMapping("/approve-courier/{id}")

@@ -59,8 +59,51 @@ public class AuthController {
 			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(errorResponse);
 		}
 	}
+
+	@PostMapping("/check-username")
+	public ResponseEntity<String> checkUsername(@RequestBody CourierDTO dto) {
+		if (userService.existsByUsername(dto.getUsername())) {
+			return ResponseEntity.status(HttpStatus.CONFLICT).body("Username already exists.");
+		}
+		if (userService.existsByEmail(dto.getEmail())) {
+			return ResponseEntity.status(HttpStatus.CONFLICT).body("Email already exists.");
+		}
+
+		return ResponseEntity.ok("No problem.");
+	}
+	@PostMapping("/check-password")
+	public ResponseEntity<?> checkPassword(@RequestBody CourierDTO dto) {
+		try {
+			userService.authenticate(dto.getUsername(), dto.getPassword());
+			return ResponseEntity.ok("Password is correct.");
+		} catch (RuntimeException e) {
+			Map<String, String> errorResponse = new HashMap<>();
+			errorResponse.put("error", e.getMessage());
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(errorResponse);
+		}
+	}
+	@PostMapping("/change-password")
+	public ResponseEntity<?> changePassword(@RequestBody Map<String, String> payload) {
+		try {
+			String username = payload.get("username");
+			String oldPassword = payload.get("oldPassword");
+			String newPassword = payload.get("newPassword");
+
+			userService.changePassword(username, oldPassword, newPassword);
+			return ResponseEntity.ok("Password changed successfully.");
+		} catch (RuntimeException e) {
+			Map<String, String> errorResponse = new HashMap<>();
+			errorResponse.put("error", e.getMessage());
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
+		} catch (Exception e) {
+			Map<String, String> errorResponse = new HashMap<>();
+			errorResponse.put("error", "An unexpected error occurred while changing the password.");
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errorResponse);
+		}
+	}
+
 	@GetMapping
-	public ResponseEntity<List<UserDTO>> getAllCouriers() {
+	public ResponseEntity<List<UserDTO>> getAllUsers() {
 		return ResponseEntity.ok(
 				userService.findAll().stream().map(this::toDTO).collect(Collectors.toList())
 		);

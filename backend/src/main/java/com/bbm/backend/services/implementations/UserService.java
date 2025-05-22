@@ -24,9 +24,19 @@ public class UserService {
 
 		return user;
 	}
-	public List<User> findAll() {
-		return userRepository.findAll();
+
+	public void changePassword(String username, String oldPassword, String newPassword) {
+		User user = userRepository.findByUsername(username)
+				.orElseThrow(() -> new RuntimeException("User not found"));
+
+		if (!PasswordUtil.matches(oldPassword, user.getPassword())) {
+			throw new RuntimeException("Old password is incorrect");
+		}
+
+		user.setPassword(PasswordUtil.encode(newPassword));
+		userRepository.save(user);
 	}
+
 	public void banUser(Long id) {
 		if(userRepository.existsById(id)){
 			User user = userRepository.findById(id).get();
@@ -38,6 +48,17 @@ public class UserService {
 		return;
 
 	}
+	public List<User> findAll() {
+		return userRepository.findAll();
+	}
+
+	public boolean existsByUsername(String username) {
+		return userRepository.existsByUsername(username);
+	}
+	public boolean existsByEmail(String username) {
+		return userRepository.existsByEmail(username);
+	}
+
 	public void unbanUser(Long id) {
 		if(userRepository.existsById(id)){
 			User user = userRepository.findById(id).get();
@@ -46,8 +67,6 @@ public class UserService {
 				userRepository.save(user);
 			}
 		}
-		return;
-
 	}
 
 }

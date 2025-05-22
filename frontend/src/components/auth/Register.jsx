@@ -4,6 +4,7 @@ import './Login.css';
 import CustomerService from '../services/customerService';
 import RestaurantService from "../services/restaurantService";
 import CourierService from '../services/courierService';
+import api from "../api_access/api";
 
 const Register = () => {
   const navigate = useNavigate();
@@ -49,9 +50,8 @@ const Register = () => {
       if (formData.accountType === 'customer' || formData.accountType === 'courier') {
         finalData.firstName = formData.name;
       }
-  
 
-
+      const checkRes = await api.post('/auth/check-username', finalData);
 
       switch (finalData.accountType) {
         case 'customer':
@@ -75,7 +75,7 @@ const Register = () => {
       }, 3000);
 
     } catch (err) {
-      const msg = err?.response?.data?.message || err.message || 'Registration failed. Please try again.';
+      const msg = err?.response?.data?.message || err?.response?.data || err.message || 'Registration failed. Please try again.';
       setError(msg);
     }
   };
