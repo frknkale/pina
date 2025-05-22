@@ -40,6 +40,9 @@ const Login = () => {
         case 'courier':
           navigate('/courier');
           break;
+        case 'admin':
+          navigate('/admin');
+          break;
         default:
           navigate('/');
       }
