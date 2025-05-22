@@ -24,6 +24,8 @@ const RestaurantHome = ({ onLogout }) => {
     imageUrl: '',
     restaurantId: 2,  // Replace with the actual restaurant ID
   });
+  const [editMode, setEditMode] = useState(false);
+  const [editingItemId, setEditingItemId] = useState(null);
 
   const navigate = useNavigate();
 
@@ -92,14 +94,67 @@ const RestaurantHome = ({ onLogout }) => {
     }));
   };
 
+  const refreshMenu = async () => {
+    const menuRes = await RestaurantService.getRestaurantMenu(restaurant.id);
+    setMenuItems(menuRes.data);
+  };
+
+  const handleDeleteMenuItem = async (itemId) => {
+    if (!window.confirm('Are you sure you want to delete this menu item?')) return;
+    try {
+      await RestaurantService.deleteMenuItem(restaurant.id, itemId);
+      setMenuItems(menuItems.filter(item => item.id !== itemId));
+    } catch (err) {
+      console.error('Error deleting menu item:', err);
+    }
+  };
+
+  const handleEditMenuItem = (item) => {
+    setMenuItemData({
+      name: item.name,
+      description: item.description,
+      price: item.price,
+      available: item.available,
+      category: item.category,
+      imageUrl: item.imageUrl,
+      restaurantId: restaurant.id,
+    });
+    setEditingItemId(item.id);
+    setEditMode(true);
+    setShowModal(true);
+  };
+
   const handleSubmit = async () => {
     try {
-      await RestaurantService.addMenuItem(restaurant.id, menuItemData);
+      if (editMode && editingItemId) {
+        await RestaurantService.updateMenuItem(restaurant.id, editingItemId, menuItemData);
+        alert('Menu item updated successfully');
+      } else {
+        await RestaurantService.addMenuItem(restaurant.id, menuItemData);
+        alert('Menu item added successfully');
+      }
       setShowModal(false);
-      alert('Menu item added successfully');
+      setEditMode(false);
+      setEditingItemId(null);
+      await refreshMenu();
     } catch (err) {
-      console.error('Error adding menu item:', err);
+      console.error('Error adding/updating menu item:', err);
     }
+  };
+
+  const handleCloseModal = () => {
+    setShowModal(false);
+    setEditMode(false);
+    setEditingItemId(null);
+    setMenuItemData({
+      name: '',
+      description: '',
+      price: 0,
+      available: true,
+      category: 'HAMBURGER',
+      imageUrl: '',
+      restaurantId: restaurant?.id,
+    });
   };
 
   const closeModal = () => setSelectedOrder(null);
@@ -126,88 +181,65 @@ const RestaurantHome = ({ onLogout }) => {
         <div className="main-content">
           <div className="content-header">
             <h2>Menu & Orders</h2>
-            <button className="create-menu-item-button" onClick={() => setShowModal(true)}>
+            <button
+              className="create-menu-item-button"
+              onClick={() => {
+                setShowModal(true);
+                setEditMode(false);
+                setEditingItemId(null);
+                setMenuItemData({
+                  name: '',
+                  description: '',
+                  price: 0,
+                  available: true,
+                  category: 'HAMBURGER',
+                  imageUrl: '',
+                  restaurantId: restaurant?.id,
+                });
+              }}
+            >
               Create New Menu Item
             </button>
+          </div>
 
-            {showModal && (
-                <div className="modal-overlay" onClick={() => setShowModal(false)}>
-                  <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-                    <h2>Create New Menu Item</h2>
-                    <form>
-                      <div>
-                        <label>Item Name</label>
-                        <input
-                            type="text"
-                            name="name"
-                            value={menuItemData.name}
-                            onChange={handleInputChange}
-                        />
-                      </div>
-                      <div>
-                        <label>Description</label>
-                        <input
-                            type="text"
-                            name="description"
-                            value={menuItemData.description}
-                            onChange={handleInputChange}
-                        />
-                      </div>
-                      <div>
-                        <label>Price</label>
-                        <input
-                            type="number"
-                            name="price"
-                            value={menuItemData.price}
-                            onChange={handleInputChange}
-                        />
-                      </div>
-                      <div>
-                        <label>Category</label>
-                        <select
-                            name="category"
-                            value={menuItemData.category}
-                            onChange={handleInputChange}
-                        >
-                          <option value="HAMBURGER">Hamburger</option>
-                          <option value="PIZZA">Pizza</option>
-                          <option value="PASTA">Pasta</option>
-                          {/* Add other categories here */}
-                        </select>
-                      </div>
-                      <div>
-                        <label>Image URL</label>
-                        <input
-                            type="text"
-                            name="imageUrl"
-                            value={menuItemData.imageUrl}
-                            onChange={handleInputChange}
-                        />
-                      </div>
-                      <div>
-                        <label>Available</label>
-                        <input
-                            type="checkbox"
-                            name="available"
-                            checked={menuItemData.available}
-                            onChange={() => setMenuItemData(prevState => ({
-                              ...prevState,
-                              available: !prevState.available,
-                            }))}
-                        />
-                      </div>
-                      <div>
-                        <button type="button" onClick={handleSubmit}>
-                          Add Menu Item
-                        </button>
-                        <button type="button" onClick={() => setShowModal(false)}>
-                          Close
-                        </button>
-                      </div>
-                    </form>
+          <div style={{ marginBottom: '2rem' }}>
+            <h3>Menu Items</h3>
+            <ul style={{ listStyle: 'none', padding: 0 }}>
+              {menuItems.map(item => (
+                <li key={item.id} style={{
+                  border: '1px solid #eee',
+                  borderRadius: 6,
+                  marginBottom: 10,
+                  padding: 10,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between'
+                }}>
+                  <div>
+                    <strong>{item.name}</strong> - {item.price} TL
+                    <span style={{ marginLeft: 10, color: '#888' }}>{item.category}</span>
+                    <span style={{ marginLeft: 10, color: item.available ? 'green' : 'red' }}>
+                      {item.available ? 'Available' : 'Unavailable'}
+                    </span>
                   </div>
-                </div>
-            )}
+                  
+                  <div>
+                    <button
+                      style={{ marginRight: 8 }}
+                      onClick={() => handleEditMenuItem(item)}
+                    >
+                      Update
+                    </button>
+                    <button
+                      style={{ background: '#ff4444', color: 'white' }}
+                      onClick={() => handleDeleteMenuItem(item.id)}
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
 
           <div className="orders-section">
@@ -274,6 +306,87 @@ const RestaurantHome = ({ onLogout }) => {
               </div>
           )}
         </div>
+
+        {showModal && (
+          <div className="modal-overlay" onClick={handleCloseModal}>
+            <div className="modal-content" onClick={e => e.stopPropagation()}>
+              <h2>{editMode ? 'Update Menu Item' : 'Create New Menu Item'}</h2>
+              <form>
+                <div>
+                  <label>Item Name</label>
+                  <input
+                    type="text"
+                    name="name"
+                    value={menuItemData.name}
+                    onChange={handleInputChange}
+                  />
+                </div>
+                <div>
+                  <label>Description</label>
+                  <input
+                    type="text"
+                    name="description"
+                    value={menuItemData.description}
+                    onChange={handleInputChange}
+                  />
+                </div>
+                <div>
+                  <label>Price</label>
+                  <input
+                    type="number"
+                    name="price"
+                    value={menuItemData.price}
+                    onChange={handleInputChange}
+                  />
+                </div>
+                <div>
+                  <label>Category</label>
+                  <select
+                    name="category"
+                    value={menuItemData.category}
+                    onChange={handleInputChange}
+                  >
+                    <option value="HAMBURGER">Hamburger</option>
+                    <option value="PIZZA">Pizza</option>
+                    <option value="PASTA">Pasta</option>
+                    {/* Add other categories here */}
+                  </select>
+                </div>
+                <div>
+                  <label>Image URL</label>
+                  <input
+                    type="text"
+                    name="imageUrl"
+                    value={menuItemData.imageUrl}
+                    onChange={handleInputChange}
+                  />
+                </div>
+                <div>
+                  <label>Available</label>
+                  <input
+                    type="checkbox"
+                    name="available"
+                    checked={menuItemData.available}
+                    onChange={() =>
+                      setMenuItemData(prevState => ({
+                        ...prevState,
+                        available: !prevState.available,
+                      }))
+                    }
+                  />
+                </div>
+                <div>
+                  <button type="button" onClick={handleSubmit}>
+                    {editMode ? 'Update' : 'Add'} Menu Item
+                  </button>
+                  <button type="button" onClick={handleCloseModal}>
+                    Close
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
       </div>
   );
 };
