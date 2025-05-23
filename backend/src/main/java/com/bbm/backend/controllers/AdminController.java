@@ -2,6 +2,7 @@ package com.bbm.backend.controllers;
 
 import com.bbm.backend.dto.*;
 import com.bbm.backend.models.*;
+import com.bbm.backend.repositories.AdministratorRepository;
 import com.bbm.backend.services.implementations.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -21,10 +22,17 @@ public class AdminController {
     private final RestaurantService restaurantService;
     private final CustomerService customerService;
     private final ReviewService reviewService;
+    private final AdministratorRepository adminRepository;
+
+
+    @GetMapping("/{id}")
+    public ResponseEntity<String> getAdminUsernameById(@PathVariable Long id) {
+        return adminRepository.findById(id)
+                .map(admin -> ResponseEntity.ok(admin.getUsername()))
+                .orElse(ResponseEntity.notFound().build());
+    }
 
     // ==================== User Operations ====================
-
-
 
     @PutMapping("/ban/{id}")
     public ResponseEntity<Void> banUser(@PathVariable Long id) {

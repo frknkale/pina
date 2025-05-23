@@ -1,53 +1,92 @@
-import React, { useState } from 'react';
+import React, { useState,useEffect } from 'react';
 import AdminCouriers from './AdminCouriers';
 import AdminCustomers from './AdminCustomers';
 import AdminRestaurants from './AdminRestaurants';
 import AdminOrders from './AdminOrders';
 import AdminReviews from './AdminReviews';
 import AdminPendingApprovals from './AdminPendingApprovals';
+import API from "../api_access/api";
 import './AdminDashboard.css';
+import api from "../api_access/api";
 
 const AdminDashboard = () => {
+  const adminId = localStorage.getItem('userId');
   const [activeTab, setActiveTab] = useState('home');
+  const [username, setUsername] = useState('');
+  const [oldPassword, setOldPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+
+  useEffect(() => {
+    const fetchUsername = async () => {
+      try {
+        const response = await api.get(`/admin/${adminId}`);
+        setUsername(response.data);
+      } catch (error) {
+        console.error("Failed to fetch admin username", error);
+      }
+    };
+
+    if (adminId) {
+      fetchUsername();
+    }
+  }, [adminId]);
+
+
+  const handleUpdate = async () => {
+    try {
+      const authPayload = {
+        username,
+        password: oldPassword
+      };
+      await API.post('/auth/check-password', authPayload);
+
+      const passwordChangePayload = {
+        username,
+        newPassword
+      };
+      await API.post('/auth/change-password', passwordChangePayload);
+
+      alert('Admin credentials updated successfully');
+      setOldPassword('');
+      setNewPassword('');
+    } catch (err) {
+      console.error('Error updating admin credentials', err);
+      alert('Failed to update credentials');
+    }
+  };
 
   const renderTab = () => {
     switch (activeTab) {
       case 'home':
         return (
-          <div className="dashboard-cards-container">
-            <div className="dashboard-card">
-              <div className="dashboard-icon">📦</div>
-              <div className="dashboard-info">
-                <div className="dashboard-number">75</div>
-                <div className="dashboard-label">Total Orders</div>
-                <div className="dashboard-change positive">↑ 4% (30 days)</div>
-              </div>
+            <div className="admin-dashboard">
+              <h2>Admin Credentials</h2>
+              <form className="admin-form">
+                <div className="form-group">
+                  <label>Username:</label>
+                  <input type="text" value={username} readOnly/>
+                </div>
+                <div className="form-group">
+                  <label>New Password:</label>
+                  <input
+                      type="password"
+                      value={newPassword}
+                      onChange={e => setNewPassword(e.target.value)}
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Confirm Current Password:</label>
+                  <input
+                      type="password"
+                      value={oldPassword}
+                      onChange={e => setOldPassword(e.target.value)}
+                  />
+                </div>
+                <button type="button" onClick={handleUpdate}>
+                  Save Changes
+                </button>
+              </form>
             </div>
-            <div className="dashboard-card">
-              <div className="dashboard-icon">🚚</div>
-              <div className="dashboard-info">
-                <div className="dashboard-number">357</div>
-                <div className="dashboard-label">Total Delivered</div>
-                <div className="dashboard-change positive">↑ 4% (30 days)</div>
-              </div>
-            </div>
-            <div className="dashboard-card">
-              <div className="dashboard-icon">❌</div>
-              <div className="dashboard-info">
-                <div className="dashboard-number">65</div>
-                <div className="dashboard-label">Total Canceled</div>
-                <div className="dashboard-change negative">↓ 25% (30 days)</div>
-              </div>
-            </div>
-            <div className="dashboard-card">
-              <div className="dashboard-icon">💰</div>
-              <div className="dashboard-info">
-                <div className="dashboard-number">$128</div>
-                <div className="dashboard-label">Total Revenue</div>
-                <div className="dashboard-change negative">↓ 12% (30 days)</div>
-              </div>
-            </div>
-          </div>
         );
       case 'customers':
         return <AdminCustomers />;
