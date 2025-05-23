@@ -15,4 +15,7 @@ public class RestaurantDTO extends UserDTO {
     private String businessHours;
     private boolean approved;
     private int deliveryRange;
+
+    private String imageDataBase64;
+
 }

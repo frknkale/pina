@@ -22,11 +22,15 @@ const RestaurantHome = ({ onLogout }) => {
     available: true,
     category: 'HAMBURGER',
     imageUrl: '',
-    restaurantId: 2,  // Replace with the actual restaurant ID
+    restaurantId: 2,
   });
 
-  //for image file
   const [imageFile, setImageFile] = useState(null);
+
+  const [showImageUpload, setShowImageUpload] = useState(false);
+  const [selectedImage, setSelectedImage] = useState(null);
+  const [imagePreview, setImagePreview] = useState(null);
+
 
   const navigate = useNavigate();
 
@@ -61,6 +65,43 @@ const RestaurantHome = ({ onLogout }) => {
 
     fetchRestaurantData();
   }, [navigate]);
+
+
+  const handleImageSelect = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setSelectedImage(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreview(reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+
+  const handleImageUpload = async () => {
+    if (!selectedImage || !restaurant) return;
+
+    try {
+      const formData = new FormData();
+      formData.append('restaurant', new Blob([JSON.stringify({
+        ...restaurant,
+        id: restaurant.id
+      })], { type: 'application/json' }));
+      formData.append('image', selectedImage);
+
+      await RestaurantService.updateRestaurantWithImage(restaurant.id, formData);
+      alert('Image uploaded successfully!');
+      setShowImageUpload(false);
+      // Refresh restaurant data
+      const res = await RestaurantService.getRestaurant(restaurant.id);
+      setRestaurant(res.data);
+    } catch (err) {
+      console.error('Error uploading image:', err);
+      alert('Failed to upload image');
+    }
+  };
 
   const updateOrderStatus = async (orderId, newStatus) => {
     try {
@@ -129,7 +170,31 @@ const RestaurantHome = ({ onLogout }) => {
           <div className="header-left">
             <h1>{restaurant?.name}</h1>
             <span className="account-type">Restaurant</span>
+            {/* Add restaurant image and upload button */}
+            <div style={{ marginLeft: '20px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+              {restaurant?.imageDataBase64 && (
+                  <img
+                      src={`data:image/jpeg;base64,${restaurant.imageDataBase64}`}
+                      alt="Restaurant"
+                      style={{ width: '50px', height: '50px', borderRadius: '50%', objectFit: 'cover' }}
+                  />
+              )}
+              <button
+                  onClick={() => setShowImageUpload(true)}
+                  style={{
+                    padding: '5px 10px',
+                    backgroundColor: '#32CD32',
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: '4px',
+                    cursor: 'pointer'
+                  }}
+              >
+                {restaurant?.imageDataBase64 ? 'Change Image' : 'Upload Image'}
+              </button>
+            </div>
           </div>
+
           <div className="header-right">
             {restaurant ? (
                 <span className="username">Welcome, {restaurant.username}</span>
@@ -302,6 +367,50 @@ const RestaurantHome = ({ onLogout }) => {
               </div>
           )}
         </div>
+
+        {showImageUpload && (
+            <div className="modal-overlay" onClick={() => setShowImageUpload(false)}>
+              <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+                <h2>Upload Restaurant Image</h2>
+                <div>
+                  <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleImageSelect}
+                  />
+                </div>
+                {imagePreview && (
+                    <div style={{ margin: '20px 0' }}>
+                      <img
+                          src={imagePreview}
+                          alt="Preview"
+                          style={{ maxWidth: '300px', maxHeight: '300px' }}
+                      />
+                    </div>
+                )}
+                <div>
+                  <button
+                      type="button"
+                      onClick={handleImageUpload}
+                      disabled={!selectedImage}
+                  >
+                    Upload
+                  </button>
+                  <button
+                      type="button"
+                      onClick={() => {
+                        setShowImageUpload(false);
+                        setSelectedImage(null);
+                        setImagePreview(null);
+                      }}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            </div>
+        )}
+
       </div>
   );
 };

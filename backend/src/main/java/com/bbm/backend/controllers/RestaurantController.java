@@ -75,13 +75,28 @@ public class RestaurantController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<RestaurantDTO> updateRestaurant(@PathVariable Long id, @RequestBody RestaurantDTO restaurantDTO) {
+    public ResponseEntity<RestaurantDTO> updateRestaurant(
+            @PathVariable Long id,
+            @RequestPart("restaurant") RestaurantDTO restaurantDTO,
+            @RequestPart(value = "image", required = false) MultipartFile image) {
+
         if (restaurantService.findById(id).isEmpty()) {
             return ResponseEntity.notFound().build();
         }
 
         Restaurant restaurant = convertToEntity(restaurantDTO);
         restaurant.setId(id);
+
+        // Handle image upload
+        if (image != null && !image.isEmpty()) {
+            try {
+                String base64Image = Base64.getEncoder().encodeToString(image.getBytes());
+                restaurant.setImageDataBase64(base64Image);
+            } catch (IOException e) {
+                // Log error but continue
+            }
+        }
+
         Restaurant updatedRestaurant = restaurantService.save(restaurant);
         return ResponseEntity.ok(convertToDTO(updatedRestaurant));
     }
@@ -229,6 +244,7 @@ public class RestaurantController {
         dto.setDeliveryRange(restaurant.getDeliveryRange());
         dto.setType(restaurant.getType());
         dto.setBanned(restaurant.isBanned());
+        dto.setImageDataBase64(restaurant.getImageDataBase64());
         return dto;
     }
 
@@ -249,6 +265,7 @@ public class RestaurantController {
         restaurant.setApproved(dto.isApproved());
         restaurant.setDeliveryRange(dto.getDeliveryRange());
         restaurant.setType(dto.getType());
+        restaurant.setImageDataBase64(dto.getImageDataBase64());
         return restaurant;
     }
 

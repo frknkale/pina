@@ -28,6 +28,10 @@ public class Restaurant extends User {
     private boolean approved;
     private int deliveryRange;
 
+    @Column(name = "image_data", columnDefinition = "TEXT")
+    private String imageDataBase64;
+
+
 
     // Could be restaurant <-> menu <-> menuItem
     @OneToMany(mappedBy = "restaurant", cascade = CascadeType.ALL)

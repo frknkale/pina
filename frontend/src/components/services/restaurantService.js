@@ -32,6 +32,15 @@ const RestaurantService = {
         return API.post('/restaurants', restaurantData);
     },
 
+    updateRestaurantWithImage: (id, formData) => {
+        return API.put(`/restaurants/${id}`, formData, {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+            }
+        });
+    },
+
+
     // Update a restaurant
     updateRestaurant: (id, restaurantData) => {
         return API.put(`/restaurants/${id}`, restaurantData);

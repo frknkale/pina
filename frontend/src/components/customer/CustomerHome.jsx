@@ -137,51 +137,57 @@ const CustomerHome = () => {
         <hr/>
         <section className="restaurants-grid">
           {filteredRestaurants.map((restaurant) => (
-            <div 
-              key={restaurant.id} 
-              className="restaurant-card"
-              onClick={() => handleRestaurantClick(restaurant.id)}
-              style={{ position: 'relative', cursor: 'pointer' }}
-            >
               <div
-                className="heart-icon"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  toggleFavorite(restaurant.id);
-                }}
-                style={{
-                  position: 'absolute',
-                  top: '10px',
-                  right: '10px',
-                  fontSize: '22px',
-                  color: favoriteRestaurants.some(f => f.id === restaurant.id) ? 'red' : 'gray',
-                  zIndex: 10
-                }}
+                  key={restaurant.id}
+                  className="restaurant-card"
+                  onClick={() => handleRestaurantClick(restaurant.id)}
+                  style={{position: 'relative', cursor: 'pointer'}}
               >
-                {favoriteRestaurants.some(f => f.id === restaurant.id) ? '❤️' : '🤍'}
-              </div>
+                <div
+                    className="heart-icon"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleFavorite(restaurant.id);
+                    }}
+                    style={{
+                      position: 'absolute',
+                      top: '10px',
+                      right: '10px',
+                      fontSize: '22px',
+                      color: favoriteRestaurants.some(f => f.id === restaurant.id) ? 'red' : 'gray',
+                      zIndex: 10
+                    }}
+                >
+                  {favoriteRestaurants.some(f => f.id === restaurant.id) ? '❤️' : '🤍'}
+                </div>
 
-              <div className="meal-section-tag">{restaurant.cuisineType}</div>
-              <div className="restaurant-image">
-                {restaurant.imageUrl ? (
-                  <img
-                    src={restaurant.imageUrl}
-                    alt={restaurant.name}
-                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                  />
-                ) : (
-                  <div className="placeholder-image">No Image</div>
-                )}
-              </div>
-              <div className="restaurant-info">
-                <div className="restaurant-name-heart">
-                  <h3>{restaurant.name}</h3>
+                <div className="meal-section-tag">{restaurant.cuisineType}</div>
+                <div className="restaurant-image">
+                  {restaurant.imageDataBase64 ? (
+                      <img
+                          src={`data:image/jpeg;base64,${restaurant.imageDataBase64}`}
+                          alt={restaurant.name}
+                          style={{width: '100%', height: '100%', objectFit: 'cover'}}
+                      />
+                  ) : restaurant.imageUrl ? (
+                      <img
+                          src={restaurant.imageUrl}
+                          alt={restaurant.name}
+                          style={{width: '100%', height: '100%', objectFit: 'cover'}}
+                      />
+                  ) : (
+                      <div className="placeholder-image">No Image</div>
+                  )}
                 </div>
-                <div className="restaurant-rating">
-                  Rating: {restaurant.rating} / 5
+                <div className="restaurant-info">
+                  <div className="restaurant-name-heart">
+                    <h3>{restaurant.name}</h3>
+                  </div>
+                  <div className="restaurant-rating">
+                    Rating: {restaurant.rating} / 5
+                  </div>
                 </div>
               </div>
-            </div>
           ))}
         </section>
       </main>
