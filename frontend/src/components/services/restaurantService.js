@@ -72,6 +72,15 @@ const RestaurantService = {
         return API.delete(`/restaurants/${restaurantId}/menu/${itemId}`);
     },
 
+    addMenuItemWithImage: (restaurantId, formData) => {
+        return API.post(`/restaurants/${restaurantId}/menu`, formData, {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+            }
+        });
+    },
+
+
     // Get registered couriers
     getRegisteredCouriers: (restaurantId) => {
         return API.get(`/restaurants/${restaurantId}/couriers`);

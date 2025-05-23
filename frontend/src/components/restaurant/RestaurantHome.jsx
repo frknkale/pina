@@ -25,6 +25,9 @@ const RestaurantHome = ({ onLogout }) => {
     restaurantId: 2,  // Replace with the actual restaurant ID
   });
 
+  //for image file
+  const [imageFile, setImageFile] = useState(null);
+
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -94,13 +97,29 @@ const RestaurantHome = ({ onLogout }) => {
 
   const handleSubmit = async () => {
     try {
-      await RestaurantService.addMenuItem(restaurant.id, menuItemData);
+      const formData = new FormData();
+      formData.append('menuItem', new Blob([JSON.stringify({
+        name: menuItemData.name,
+        description: menuItemData.description,
+        price: menuItemData.price,
+        available: menuItemData.available,
+        category: menuItemData.category,
+        imageUrl: menuItemData.imageUrl,
+        restaurantId: restaurant.id
+      })], { type: 'application/json' }));
+
+      if (imageFile) {
+        formData.append('image', imageFile);
+      }
+
+      await RestaurantService.addMenuItemWithImage(restaurant.id, formData);
       setShowModal(false);
       alert('Menu item added successfully');
     } catch (err) {
       console.error('Error adding menu item:', err);
     }
   };
+
 
   const closeModal = () => setSelectedOrder(null);
 
@@ -184,6 +203,15 @@ const RestaurantHome = ({ onLogout }) => {
                             onChange={handleInputChange}
                         />
                       </div>
+                      <div>
+                        <label>Upload Image</label>
+                        <input
+                            type="file"
+                            accept="image/*"
+                            onChange={(e) => setImageFile(e.target.files[0])}
+                        />
+                      </div>
+
                       <div>
                         <label>Available</label>
                         <input

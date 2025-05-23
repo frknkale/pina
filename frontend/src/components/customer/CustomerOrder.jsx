@@ -255,10 +255,18 @@
           {filteredItems.map((meal) => (
             <div key={meal.id} className="meal-card" onClick={() => handleMealClick(meal)} >
               <div className="meal-image">
-                {meal.imageUrl && meal.imageUrl.startsWith('https') ? 
-                (<img src={meal.imageUrl} alt={meal.name} /> ) : 
-                (<div className="placeholder-image">No Image Available</div>)}
+                {meal.imageDataBase64 ? (
+                    <img
+                        src={`data:image/jpeg;base64,${meal.imageDataBase64}`}
+                        alt={meal.name}
+                    />
+                ) : meal.imageUrl ? (
+                    <img src={meal.imageUrl} alt={meal.name} />
+                ) : (
+                    <div className="placeholder-image">No Image Available</div>
+                )}
               </div>
+
               <div className="meal-info">
                 <div className="meal-name-heart">
                   <h3>{meal.name}</h3>
