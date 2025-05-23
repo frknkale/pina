@@ -26,6 +26,7 @@ import Unauthorized from './components/auth/Unauthorized';
 import RequireRole from './components/auth/RequireRole';
 
 import './App.css';
+import RestaurantProfile from "./components/restaurant/RestaurantProfile";
 
 function App() {
   return (
@@ -46,6 +47,7 @@ function App() {
 
           {/* Restaurant Routes */}
           <Route path="/restaurant" element={<RequireRole allowedRoles={['restaurant']}><RestaurantHome /></RequireRole>} />
+          <Route path="/restaurant/manage-profile" element={<RequireRole allowedRoles={['restaurant']}><RestaurantProfile /></RequireRole>} />
 
           {/* Courier Routes */}
           <Route path="/courier" element={<RequireRole allowedRoles={['courier']}><CourierHome /></RequireRole>} />

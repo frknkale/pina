@@ -18,6 +18,7 @@ public class Restaurant extends User {
     private String name;
     private String description;
     private String address;
+    private String imageUrl;
 
     @Enumerated(EnumType.STRING)
     private CuisineType cuisineType;

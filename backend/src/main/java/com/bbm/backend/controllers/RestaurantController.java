@@ -205,6 +205,7 @@ public class RestaurantController {
         dto.setPassword(restaurant.getPassword());
         dto.setEmail(restaurant.getEmail());
         dto.setPhoneNumber(restaurant.getPhoneNumber());
+        dto.setImageUrl(restaurant.getImageUrl());
         dto.setActive(restaurant.isActive());
         dto.setName(restaurant.getName());
         dto.setDescription(restaurant.getDescription());
@@ -226,6 +227,7 @@ public class RestaurantController {
         restaurant.setPassword(dto.getPassword());
         restaurant.setEmail(dto.getEmail());
         restaurant.setPhoneNumber(dto.getPhoneNumber());
+        restaurant.setImageUrl(dto.getImageUrl());
         restaurant.setActive(dto.isActive());
         restaurant.setName(dto.getName());
         restaurant.setDescription(dto.getDescription());
