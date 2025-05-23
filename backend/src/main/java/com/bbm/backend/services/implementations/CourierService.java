@@ -34,7 +34,6 @@ public class CourierService implements ICourierService {
 
 	@Override
 	public Courier save(Courier courier) {
-		courier.setPassword(PasswordUtil.encode(courier.getPassword()));
 		return courierRepository.save(courier);
 	}
 

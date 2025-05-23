@@ -21,6 +21,12 @@ const Unauthorized = () => {
                     >
                         Go Back
                     </button>
+                    <button
+                        className="unauth-go-login-button"
+                        onClick={() => navigate('/login')}
+                    >
+                        Go to Login Page
+                    </button>
                 </div>
             </div>
         </div>

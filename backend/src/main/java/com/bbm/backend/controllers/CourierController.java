@@ -7,6 +7,7 @@ import com.bbm.backend.models.Courier;
 import com.bbm.backend.models.Order;
 import com.bbm.backend.models.Restaurant;
 import com.bbm.backend.services.implementations.CourierService;
+import com.bbm.backend.util.PasswordUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
@@ -70,6 +71,7 @@ public class CourierController {
 		}
 		dto.setType("courier");
 		Courier courier = toEntity(dto);
+		courier.setPassword(PasswordUtil.encode(courier.getPassword()));
 		Courier saved = courierService.save(courier);
 		return ResponseEntity.status(HttpStatus.CREATED).body(toDTO(saved));
 	}
@@ -82,6 +84,7 @@ public class CourierController {
 
 		Courier courier = toEntity(dto);
 		courier.setId(id);
+		courier.setPassword(PasswordUtil.encode(courier.getPassword()));
 		return ResponseEntity.ok(toDTO(courierService.save(courier)));
 	}
 

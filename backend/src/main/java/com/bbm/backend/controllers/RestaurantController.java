@@ -3,6 +3,7 @@ package com.bbm.backend.controllers;
 import com.bbm.backend.dto.*;
 import com.bbm.backend.models.*;
 import com.bbm.backend.services.implementations.RestaurantService;
+import com.bbm.backend.util.PasswordUtil;
 import com.bbm.backend.utils.enums.CuisineType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -68,6 +69,7 @@ public class RestaurantController {
         }
         restaurantDTO.setType("restaurant");
         Restaurant restaurant = convertToEntity(restaurantDTO);
+        restaurant.setPassword(PasswordUtil.encode(restaurant.getPassword()));
         Restaurant savedRestaurant = restaurantService.save(restaurant);
         return ResponseEntity.status(HttpStatus.CREATED).body(convertToDTO(savedRestaurant));
     }
@@ -80,6 +82,7 @@ public class RestaurantController {
 
         Restaurant restaurant = convertToEntity(restaurantDTO);
         restaurant.setId(id);
+        restaurant.setPassword(PasswordUtil.encode(restaurant.getPassword()));
         Restaurant updatedRestaurant = restaurantService.save(restaurant);
         return ResponseEntity.ok(convertToDTO(updatedRestaurant));
     }

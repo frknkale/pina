@@ -185,6 +185,10 @@
       setSelectedMeal(meal);
     };
 
+    const handleTrackOrder = () => {
+      localStorage.setItem("customerid",customerId)
+      navigate('/customer/track-order');
+    }
 
 
     const resetCart = () => {
@@ -226,7 +230,7 @@
             </div>
           </div>
           <div className="header-right">
-            <div className="order-now-section">
+            <div className="order-now-section" onClick={handleTrackOrder}>
             <button>
               Track Order
             </button>

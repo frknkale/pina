@@ -66,6 +66,23 @@
 
 .unauth-go-back-button {
     padding: 12px 25px;
+    background-color: yellowgreen;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    margin: 20px 8px 10px;
+    display: inline-block;
+}
+
+.unauth-go-back-button:hover {
+    background-color: #008640FF;
+}
+
+.unauth-go-login-button {
+    padding: 12px 25px;
     background-color: #00C853;
     color: white;
     border: none;
@@ -73,11 +90,11 @@
     font-size: 1.1rem;
     cursor: pointer;
     transition: background-color 0.3s;
-    margin-top: 20px;
+    margin: 20px 10px 8px;
     display: inline-block;
 }
 
-.unauth-go-back-button:hover {
-    background-color: #00B34A;
+.unauth-go-login-button:hover {
+    background-color: #008640;
 }
 

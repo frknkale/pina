@@ -66,6 +66,11 @@ const CustomerHome = () => {
     navigate(`/customer/restaurant/${restaurantId}`);
   };
 
+  const handleNavigateToProfile = () => {
+    localStorage.setItem('customerid', customerId);
+    navigate('/customer/manage-profile');
+  };
+
   const uniqueCategories = Array.from(new Set(restaurants.map(r => r.cuisineType))).filter(Boolean);
 
   const filteredRestaurants = selectedCategory === 'all'
@@ -79,9 +84,8 @@ const CustomerHome = () => {
       <header className="header">
         <div className="header-left">
           <h1>Pina</h1>
-          <div className="user-info">
+          <div className="user-info" onClick={handleNavigateToProfile} style={{ cursor: 'pointer' }} >
             <span className="username">{customer.firstName}</span>
-            <span className="account-type">Customer</span>
           </div>
         </div>
         <div className="header-center">

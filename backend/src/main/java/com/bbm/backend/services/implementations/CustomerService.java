@@ -84,7 +84,6 @@ public class CustomerService implements ICustomerService {
 
     @Override
     public Customer save(Customer customer) {
-        customer.setPassword(PasswordUtil.encode(customer.getPassword()));
         return customerRepository.save(customer);
     }
 

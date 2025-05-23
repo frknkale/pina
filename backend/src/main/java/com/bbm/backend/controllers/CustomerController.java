@@ -5,6 +5,7 @@ import com.bbm.backend.dto.RestaurantDTO;
 import com.bbm.backend.models.Customer;
 import com.bbm.backend.models.Restaurant;
 import com.bbm.backend.services.implementations.CustomerService;
+import com.bbm.backend.util.PasswordUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -45,6 +46,7 @@ public class CustomerController {
         }
         customerDTO.setType("customer");
         Customer customer = convertToEntity(customerDTO);
+        customer.setPassword(PasswordUtil.encode(customer.getPassword()));
         Customer savedCustomer = customerService.save(customer);
         return ResponseEntity.status(HttpStatus.CREATED).body(convertToDTO(savedCustomer));
     }
@@ -57,6 +59,7 @@ public class CustomerController {
 
         Customer customer = convertToEntity(customerDTO);
         customer.setId(id);
+        customer.setPassword(PasswordUtil.encode(customer.getPassword()));
         Customer updatedCustomer = customerService.save(customer);
         return ResponseEntity.ok(convertToDTO(updatedCustomer));
     }

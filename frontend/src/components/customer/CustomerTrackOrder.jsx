@@ -2,36 +2,36 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import OrderService from '../services/orderService';
 import styles from './CustomerTrackOrder.module.css';
+import CustomerService from '../services/customerService';
 
 const CustomerTrackOrder = () => {
     const [orders, setOrders] = useState([]);
     const [customer, setCustomer] = useState({});
 
-    // Fetch customer data
     useEffect(() => {
-        const rawCustomer = localStorage.getItem('customer');
-        if (rawCustomer) {
-          try {
-            const parsed = JSON.parse(rawCustomer);
-            setCustomer(parsed);
-          } catch (err) {
-            console.error('Error parsing customer on trackorder page', err);
-          }
-        }
-    }, []);
+    const customerId = localStorage.getItem('customerid'); // e.g., just the ID stored
 
-    // Fetch orders when customer changes
-    useEffect(() => {
-        if (customer?.id) {
-            OrderService.getOrdersByCustomer(customer.id)
-                .then(response => {
-                    setOrders(response.data);
-                })
-                .catch(error => {
-                    console.error("Error getting orders from Customers", error);
-                });
-        }
-    }, [customer]);
+    if (!customerId) {
+      console.warn('No customerId in localStorage');
+      return;
+    }
+
+    // Step 1: Fetch full customer
+    CustomerService.getCustomer(customerId)
+      .then((res) => {
+        const customerData = res.data;
+        setCustomer(customerData);
+
+        // Step 2: Fetch orders using the customer ID
+        return OrderService.getOrdersByCustomer(customerData.id);
+      })
+      .then((res) => {
+        setOrders(res.data);
+      })
+      .catch((error) => {
+        console.error('Error fetching customer or orders:', error);
+      });
+  }, []);
 
     return (
         <div className={styles.trackOrder}>

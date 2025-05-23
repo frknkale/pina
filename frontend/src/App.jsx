@@ -9,6 +9,7 @@ import CustomerPlacingOrder from './components/customer/CustomerPlacingOrder';
 import CustomerTrackOrder from './components/customer/CustomerTrackOrder';
 import RestaurantHome from './components/restaurant/RestaurantHome';
 import CourierHome from './components/courier/CourierHome';
+import CustomerManageProfile from './components/customer/CustomerManageProfile';
 
 import AdminDashboard from './components/admin/AdminDashboard';
 import AdminCouriers from './components/admin/AdminCouriers';
@@ -41,6 +42,7 @@ function App() {
           <Route path="/customer/restaurant/:restaurantId" element={<RequireRole allowedRoles={['customer']}><CustomerOrder /></RequireRole>} />
           <Route path="/customer/place-order" element={<RequireRole allowedRoles={['customer']}><CustomerPlacingOrder /></RequireRole>} />
           <Route path="/customer/track-order" element={<RequireRole allowedRoles={['customer']}><CustomerTrackOrder /></RequireRole>} />
+          <Route path="/customer/manage-profile" element={<RequireRole allowedRoles={['customer']}><CustomerManageProfile /></RequireRole>} />
 
           {/* Restaurant Routes */}
           <Route path="/restaurant" element={<RequireRole allowedRoles={['restaurant']}><RestaurantHome /></RequireRole>} />

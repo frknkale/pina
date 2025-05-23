@@ -178,7 +178,6 @@ public class RestaurantService implements IRestaurantService {
 
     @Override
     public Restaurant save(Restaurant restaurant) {
-        restaurant.setPassword(PasswordUtil.encode(restaurant.getPassword()));
         return restaurantRepository.save(restaurant);
     }
 

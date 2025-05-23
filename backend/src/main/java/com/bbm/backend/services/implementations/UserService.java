@@ -29,9 +29,9 @@ public class UserService {
 		User user = userRepository.findByUsername(username)
 				.orElseThrow(() -> new RuntimeException("User not found"));
 
-		if (!PasswordUtil.matches(oldPassword, user.getPassword())) {
-			throw new RuntimeException("Old password is incorrect");
-		}
+//		if (!PasswordUtil.matches(oldPassword, user.getPassword())) {
+//			throw new RuntimeException("Old password is incorrect");
+//		}
 
 		user.setPassword(PasswordUtil.encode(newPassword));
 		userRepository.save(user);
