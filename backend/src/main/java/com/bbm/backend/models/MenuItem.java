@@ -22,6 +22,10 @@ public class MenuItem {
     private CuisineType category;
     private String imageUrl;
 
+    @Column(name = "image_data", columnDefinition = "TEXT")
+    private String imageDataBase64;
+
+
     @ManyToOne
     @JoinColumn(name = "restaurant_id")
     private Restaurant restaurant;

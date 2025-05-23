@@ -8,7 +8,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -128,14 +130,28 @@ public class RestaurantController {
     }
 
     @PostMapping("/{id}/menu")
-    public ResponseEntity<Void> addMenuItem(@PathVariable Long id, @RequestBody MenuItemDTO menuItemDTO) {
+    public ResponseEntity<Void> addMenuItem(
+            @PathVariable Long id,
+            @RequestPart("menuItem") MenuItemDTO menuItemDTO,
+            @RequestPart(value = "image", required = false) MultipartFile image) {
+
         Optional<Restaurant> optionalRestaurant = restaurantService.findById(id);
         if (optionalRestaurant.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
 
         MenuItem menuItem = convertToMenuItemEntity(menuItemDTO);
-//        menuItem.setRestaurant(optionalRestaurant.get());
+
+        if (image != null && !image.isEmpty()) {
+            try {
+                String base64Image = Base64.getEncoder().encodeToString(image.getBytes());
+                menuItem.setImageDataBase64(base64Image);
+            } catch (IOException e) {
+                // Log error but continue
+            }
+        }
+
+
         restaurantService.addMenuItem(id, menuItem);
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
@@ -245,6 +261,7 @@ public class RestaurantController {
         dto.setAvailable(menuItem.isAvailable());
         dto.setCategory(menuItem.getCategory());
         dto.setImageUrl(menuItem.getImageUrl());
+        dto.setImageDataBase64(menuItem.getImageDataBase64());
         return dto;
     }
 
@@ -257,6 +274,7 @@ public class RestaurantController {
         menuItem.setAvailable(dto.isAvailable());
         menuItem.setCategory(dto.getCategory());
         menuItem.setImageUrl(dto.getImageUrl());
+        menuItem.setImageDataBase64(dto.getImageDataBase64());
         Optional<Restaurant> restaurant = restaurantService.findById(dto.getRestaurantId());
         restaurant.ifPresent(menuItem::setRestaurant);
         return menuItem;

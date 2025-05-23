@@ -12,5 +12,7 @@ public class MenuItemDTO {
     private boolean available;
     private CuisineType category;
     private String imageUrl;
+
+    private String imageDataBase64;
     private Long restaurantId;
 }
