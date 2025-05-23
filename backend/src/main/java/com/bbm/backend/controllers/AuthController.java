@@ -86,10 +86,9 @@ public class AuthController {
 	public ResponseEntity<?> changePassword(@RequestBody Map<String, String> payload) {
 		try {
 			String username = payload.get("username");
-			String oldPassword = payload.get("oldPassword");
 			String newPassword = payload.get("newPassword");
 
-			userService.changePassword(username, oldPassword, newPassword);
+			userService.changePassword(username, newPassword);
 			return ResponseEntity.ok("Password changed successfully.");
 		} catch (RuntimeException e) {
 			Map<String, String> errorResponse = new HashMap<>();

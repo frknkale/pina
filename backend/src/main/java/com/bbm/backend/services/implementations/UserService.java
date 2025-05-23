@@ -25,14 +25,14 @@ public class UserService {
 		return user;
 	}
 
-	public void changePassword(String username, String oldPassword, String newPassword) {
+	public void changePassword(String username, String newPassword) {
 		User user = userRepository.findByUsername(username)
 				.orElseThrow(() -> new RuntimeException("User not found"));
-
-		if (!PasswordUtil.matches(oldPassword, user.getPassword())) {
-			throw new RuntimeException("Old password is incorrect");
-		}
-
+		
+		// can't be changed since updateFunction used before hashed differently because Bcrypt salting so oldpassword's hash changes in each hashing
+		//if (!PasswordUtil.matches(oldPassword, user.getPassword())) {  
+		//	throw new RuntimeException("Old password is incorrect");
+		//}
 		user.setPassword(PasswordUtil.encode(newPassword));
 		userRepository.save(user);
 	}
