@@ -12,7 +12,6 @@ const RestaurantHome = ({ onLogout }) => {
   const [loading, setLoading] = useState(true);
   const [availableCouriers, setAvailableCouriers] = useState([]);
   const [selectedOrder, setSelectedOrder] = useState(null);
-  const [selectedStatus, setSelectedStatus] = useState('PENDING');
   const [selectedCourier, setSelectedCourier] = useState(null);
   const [showModal, setShowModal] = useState(false);
   const [menuItemData, setMenuItemData] = useState({
@@ -22,7 +21,7 @@ const RestaurantHome = ({ onLogout }) => {
     available: true,
     category: 'HAMBURGER',
     imageUrl: '',
-    restaurantId: 2,  // Replace with the actual restaurant ID
+    restaurantId: 2, // will be updated in useEffect
   });
 
   const navigate = useNavigate();
@@ -35,6 +34,8 @@ const RestaurantHome = ({ onLogout }) => {
       navigate('/login');
       return;
     }
+
+    setMenuItemData((prev) => ({ ...prev, restaurantId }));
 
     const fetchRestaurantData = async () => {
       try {
@@ -84,11 +85,12 @@ const RestaurantHome = ({ onLogout }) => {
       console.error('Failed to assign courier:', err);
     }
   };
+
   const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setMenuItemData(prevState => ({
+    const { name, value, type, checked } = e.target;
+    setMenuItemData((prevState) => ({
       ...prevState,
-      [name]: value,
+      [name]: type === 'checkbox' ? checked : value,
     }));
   };
 
@@ -106,114 +108,70 @@ const RestaurantHome = ({ onLogout }) => {
 
   return (
       <div className="restaurant-home">
-        <header className="restaurant-header">
-          <div className="header-left">
-            <h1>{restaurant?.name}</h1>
-            <span className="account-type">Restaurant</span>
+        <nav className="restaurant-navbar">
+          <div className="navbar-left">
+            <span className="logo">
+              <span className="pina-brand">Pina</span> {restaurant?.name}
+            </span>
           </div>
-          <div className="header-right">
-            {restaurant ? (
-                <span className="username">Welcome, {restaurant.username}</span>
-            ) : (
-                <span className="username">Loading...</span>
-            )}
-            <button className="logout-button" onClick={onLogout}>
-              Logout
-            </button>
+          <div className="navbar-center">
+            <button onClick={() => setShowModal(true)} className="navbar-button">menu</button>
+            <button onClick={() => navigate('/restaurant/manage-profile')} className="navbar-button">profile</button>
+
+            <button onClick={() => navigate('/restaurant/reviews')} className="navbar-button">reviews</button>
           </div>
-        </header>
+          <div className="navbar-right">
+            <button className="logout-button" onClick={onLogout}>Logout</button>
+          </div>
+        </nav>
 
         <div className="main-content">
-          <div className="content-header">
-            <h2>Menu & Orders</h2>
-            <button className="create-menu-item-button" onClick={() => setShowModal(true)}>
-              Create New Menu Item
-            </button>
-
-            {showModal && (
-                <div className="modal-overlay" onClick={() => setShowModal(false)}>
-                  <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-                    <h2>Create New Menu Item</h2>
-                    <form>
-                      <div>
-                        <label>Item Name</label>
-                        <input
-                            type="text"
-                            name="name"
-                            value={menuItemData.name}
-                            onChange={handleInputChange}
-                        />
-                      </div>
-                      <div>
-                        <label>Description</label>
-                        <input
-                            type="text"
-                            name="description"
-                            value={menuItemData.description}
-                            onChange={handleInputChange}
-                        />
-                      </div>
-                      <div>
-                        <label>Price</label>
-                        <input
-                            type="number"
-                            name="price"
-                            value={menuItemData.price}
-                            onChange={handleInputChange}
-                        />
-                      </div>
-                      <div>
-                        <label>Category</label>
-                        <select
-                            name="category"
-                            value={menuItemData.category}
-                            onChange={handleInputChange}
-                        >
-                          <option value="HAMBURGER">Hamburger</option>
-                          <option value="PIZZA">Pizza</option>
-                          <option value="PASTA">Pasta</option>
-                          {/* Add other categories here */}
-                        </select>
-                      </div>
-                      <div>
-                        <label>Image URL</label>
-                        <input
-                            type="text"
-                            name="imageUrl"
-                            value={menuItemData.imageUrl}
-                            onChange={handleInputChange}
-                        />
-                      </div>
-                      <div>
-                        <label>Available</label>
-                        <input
-                            type="checkbox"
-                            name="available"
-                            checked={menuItemData.available}
-                            onChange={() => setMenuItemData(prevState => ({
-                              ...prevState,
-                              available: !prevState.available,
-                            }))}
-                        />
-                      </div>
-                      <div>
-                        <button type="button" onClick={handleSubmit}>
-                          Add Menu Item
-                        </button>
-                        <button type="button" onClick={() => setShowModal(false)}>
-                          Close
-                        </button>
-                      </div>
-                    </form>
-                  </div>
+          {showModal && (
+              <div className="modal-overlay" onClick={() => setShowModal(false)}>
+                <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+                  <h2>Create New Menu Item</h2>
+                  <form>
+                    <div>
+                      <label>Item Name</label>
+                      <input type="text" name="name" value={menuItemData.name} onChange={handleInputChange} />
+                    </div>
+                    <div>
+                      <label>Description</label>
+                      <input type="text" name="description" value={menuItemData.description} onChange={handleInputChange} />
+                    </div>
+                    <div>
+                      <label>Price</label>
+                      <input type="number" name="price" value={menuItemData.price} onChange={handleInputChange} />
+                    </div>
+                    <div>
+                      <label>Category</label>
+                      <select name="category" value={menuItemData.category} onChange={handleInputChange}>
+                        <option value="HAMBURGER">Hamburger</option>
+                        <option value="PIZZA">Pizza</option>
+                        <option value="PASTA">Pasta</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label>Image URL</label>
+                      <input type="text" name="imageUrl" value={menuItemData.imageUrl} onChange={handleInputChange} />
+                    </div>
+                    <div>
+                      <label>Available</label>
+                      <input type="checkbox" name="available" checked={menuItemData.available} onChange={handleInputChange} />
+                    </div>
+                    <div>
+                      <button type="button" onClick={handleSubmit}>Add Menu Item</button>
+                      <button type="button" onClick={() => setShowModal(false)}>Close</button>
+                    </div>
+                  </form>
                 </div>
-            )}
-          </div>
+              </div>
+          )}
 
           <div className="orders-section">
             <div className="order-column">
               <h3>Pending Orders</h3>
-              {orders.filter(order => order.orderStatus === 'PENDING').map(order => (
+              {orders.filter(o => o.orderStatus === 'PENDING').map(order => (
                   <div className="order-card" key={order.id}>
                     <div onClick={() => setSelectedOrder(order)}>
                       <h3>Order #{order.id}</h3>
@@ -228,7 +186,7 @@ const RestaurantHome = ({ onLogout }) => {
 
             <div className="order-column">
               <h3>Active Orders</h3>
-              {orders.filter(order => order.orderStatus === 'BEING_PREPARED').map(order => (
+              {orders.filter(o => o.orderStatus === 'BEING_PREPARED').map(order => (
                   <div className="order-card" key={order.id}>
                     <div onClick={() => setSelectedOrder(order)}>
                       <h3>Order #{order.id}</h3>
@@ -242,7 +200,7 @@ const RestaurantHome = ({ onLogout }) => {
 
             <div className="order-column">
               <h3>Completed Orders</h3>
-              {orders.filter(order => order.orderStatus === 'READY_FOR_PICKUP').map(order => (
+              {orders.filter(o => o.orderStatus === 'READY_FOR_PICKUP').map(order => (
                   <div className="order-card" key={order.id}>
                     <div onClick={() => setSelectedOrder(order)}>
                       <h3>Order #{order.id}</h3>
@@ -252,9 +210,7 @@ const RestaurantHome = ({ onLogout }) => {
                     <select onChange={(e) => setSelectedCourier(e.target.value)}>
                       <option value="">Assign Courier</option>
                       {availableCouriers.map(courier => (
-                          <option key={courier.id} value={courier.id}>
-                            {courier.username}
-                          </option>
+                          <option key={courier.id} value={courier.id}>{courier.username}</option>
                       ))}
                     </select>
                     <button onClick={() => assignCourierToOrder(order.id, selectedCourier)}>Assign Courier</button>

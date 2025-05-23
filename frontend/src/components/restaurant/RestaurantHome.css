@@ -11,6 +11,77 @@
   background: linear-gradient(to right, #32CD32, #ffffff);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
+.restaurant-navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #f5872b;
+  color: white;
+  padding: 1rem 2rem;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.navbar-left .logo {
+  font-size: 1.5rem;
+  font-weight: bold;
+}
+
+.navbar-center {
+  display: flex;
+  gap: 1.5rem;
+}
+.pina-brand {
+  color: #28a745; /* yeşil */
+  font-weight: bold;
+  margin-right: 0.5rem;
+}
+
+.navbar-center {
+  display: flex;
+  gap: 1.5rem;
+  margin-left: 1rem;
+}
+
+
+
+.navbar-button {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 1rem;
+  cursor: pointer;
+  font-weight: 600;
+  transition: opacity 0.2s ease;
+  text-transform: capitalize;
+
+}
+
+.navbar-button:hover {
+  opacity: 0.8;
+}
+
+.navbar-right .logout-button {
+  background-color: white;
+  color: #f5872b;
+  border: none;
+  padding: 0.4rem 0.8rem;
+  border-radius: 5px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.navbar-right .logout-button:hover {
+  background-color: #ffd2ae;
+}
+
+.profile-icon-button {
+  background: none;
+  border: none;
+  font-size: 24px;
+  margin-right: 10px;
+  cursor: pointer;
+}
 
 .header-left {
   display: flex;
