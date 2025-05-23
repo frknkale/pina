@@ -22,6 +22,10 @@ const RestaurantService = {
         return API.get(`/restaurants/search?name=${name}`);
     },
 
+    setRestaurantRating: (restaurantId, rating) => {
+    return API.put(`/restaurants/${restaurantId}/rating`, { rating });
+    },
+
     // Get restaurant by ID
     getRestaurant: (id) => {
         return API.get(`/restaurants/${id}`);
@@ -35,6 +39,11 @@ const RestaurantService = {
     // Update a restaurant
     updateRestaurant: (id, restaurantData) => {
         return API.put(`/restaurants/${id}`, restaurantData);
+    },
+
+    // Update a restaurant
+    updateRating: (id, rating) => {
+        return API.put(`/restaurants/${id}`, rating);
     },
 
     // Delete a restaurant

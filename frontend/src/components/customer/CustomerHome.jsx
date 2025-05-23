@@ -58,7 +58,9 @@ const CustomerHome = () => {
   };
 
   const goToPlaceOrder = () => navigate('/customer/place-order');
-  const handleTrackOrderClick = () => navigate('/customer/track-order');
+  const handleTrackOrderClick = () => {
+    localStorage.setItem("customerid",customerId)
+    navigate('/customer/track-order')};
 
   const handleRestaurantClick = (restaurantId) => {
     localStorage.setItem("customerid", customerId);

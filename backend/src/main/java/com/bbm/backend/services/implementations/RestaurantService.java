@@ -50,6 +50,15 @@ public class RestaurantService implements IRestaurantService {
         return restaurantRepository.findByNameContainingIgnoreCase(name);
     }
 
+    public void updateRating(Long id, int rating) {
+    Optional<Restaurant> optionalRestaurant = restaurantRepository.findById(id);
+    if (optionalRestaurant.isPresent()) {
+        Restaurant restaurant = optionalRestaurant.get();
+        restaurant.setRating(rating);
+        restaurantRepository.save(restaurant);
+    }
+    }
+
 
     @Override
     public List<MenuItem> getMenuItems(Long restaurantId) {

@@ -38,6 +38,18 @@ public class RestaurantController {
         return ResponseEntity.ok(restaurants);
     }
 
+    @PutMapping("/{id}/rating")
+    public ResponseEntity<Void> updateRestaurantRating(@PathVariable Long id, @RequestBody Map<String, Integer> ratingBody) {
+    if (restaurantService.findById(id).isEmpty()) {
+        return ResponseEntity.notFound().build();
+    }
+
+    Integer rating = ratingBody.get("rating");
+  
+    restaurantService.updateRating(id, rating);
+    return ResponseEntity.noContent().build();
+    }
+
     @GetMapping("/cuisine/{cuisineType}")
     public ResponseEntity<List<RestaurantDTO>> getRestaurantsByCuisine(@PathVariable CuisineType cuisineType) {
         List<RestaurantDTO> restaurants = restaurantService.findByCuisineType(cuisineType).stream()
