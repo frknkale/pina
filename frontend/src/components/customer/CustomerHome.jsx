@@ -3,14 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import './CustomerHome.css';
 import axios from 'axios';
 
-import CustomerService from '../services/customerService'
+import CustomerService from '../services/customerService';
 import RestaurantService from '../services/restaurantService';
 import OrderService from './CustomerTrackOrder';
 
 const CustomerHome = () => {
   const navigate = useNavigate();
-
-  const customerId = localStorage.getItem("userId"); 
+  const customerId = localStorage.getItem("userId");
 
   const [searchQuery, setSearchQuery] = useState('');
   const [customer, setCustomer] = useState({});
@@ -20,65 +19,60 @@ const CustomerHome = () => {
 
   useEffect(() => {
     axios.get("http://localhost:8080/api/restaurants")
-      .then(response => {
-        setRestaurants(response.data);
-      })
-      .catch(error => {
-        console.error("Error fetching restaurants:", error);
-      });
+      .then(response => setRestaurants(response.data))
+      .catch(error => console.error("Error fetching restaurants:", error));
   }, []);
 
   useEffect(() => {
     CustomerService.getCustomer(customerId)
-      .then(response => {
-        setCustomer(response.data);
-      })
-      .catch(error => {
-        console.error("Failed to fetch customer:", error);
-      });
+      .then(response => setCustomer(response.data))
+      .catch(error => console.error("Failed to fetch customer:", error));
   }, [customerId]);
 
   useEffect(() => {
     RestaurantService.searchRestaurants(searchQuery)
-    .then(response => {
-      setRestaurants(response.data);
-    })
-    .catch(error => {
-      console.error("Error searching restaurants:", error);
-    })
+      .then(response => setRestaurants(response.data))
+      .catch(error => console.error("Error searching restaurants:", error));
   }, [searchQuery]);
 
   useEffect(() => {
-    axios.get(`http://localhost:8080/api/customers/${customerId}/favorites`)
-      .then(response => {
-        setFavoriteRestaurants(response.data);
-      })
-      .catch(error => {
-        console.error("Error fetching favorites:", error);
-      });
+    axios.get(`http://localhost:8080/api/customers/${customerId}/favorite-restaurants`)
+      .then(response => setFavoriteRestaurants(response.data))
+      .catch(error => console.error("Error fetching favorites:", error));
   }, [customerId]);
 
-  const goToPlaceOrder = () => {
-    navigate('/customer/place-order');
-  }
+  const toggleFavorite = (restaurantId) => {
+    const isFavorite = favoriteRestaurants.some(f => f.id === restaurantId);
+    const url = `http://localhost:8080/api/customers/${customerId}/favorite-restaurants/${restaurantId}`;
+    const restaurant = restaurants.find(r => r.id === restaurantId);
 
-  const handleTrackOrderClick = () => {
-    navigate('/customer/track-order');
-  }
+    if (isFavorite) {
+      axios.delete(url)
+        .then(() => setFavoriteRestaurants(prev => prev.filter(f => f.id !== restaurantId)))
+        .catch(err => console.error("Failed to remove favorite:", err));
+    } else {
+      axios.post(url)
+        .then(() => setFavoriteRestaurants(prev => [...prev, restaurant]))
+        .catch(err => console.error("Failed to add favorite:", err));
+    }
+  };
+
+  const goToPlaceOrder = () => navigate('/customer/place-order');
+  const handleTrackOrderClick = () => navigate('/customer/track-order');
 
   const handleRestaurantClick = (restaurantId) => {
-    localStorage.setItem("customerid" , customerId);
+    localStorage.setItem("customerid", customerId);
     localStorage.setItem("restaurantid", restaurantId);
     navigate(`/customer/restaurant/${restaurantId}`);
   };
 
-  const uniqueCategories = Array.from(new Set(restaurants.map(r => r.category))).filter(Boolean);
+  const uniqueCategories = Array.from(new Set(restaurants.map(r => r.cuisineType))).filter(Boolean);
 
   const filteredRestaurants = selectedCategory === 'all'
     ? restaurants
     : selectedCategory === 'favorites'
       ? favoriteRestaurants
-      : restaurants.filter(r => r.category === selectedCategory);
+      : restaurants.filter(r => r.cuisineType === selectedCategory);
 
   return (
     <div className="customer-home">
@@ -86,8 +80,8 @@ const CustomerHome = () => {
         <div className="header-left">
           <h1>Pina</h1>
           <div className="user-info">
-              <span className="username">{customer.firstName}</span>
-              <span className="account-type">Customer</span>
+            <span className="username">{customer.firstName}</span>
+            <span className="account-type">Customer</span>
           </div>
         </div>
         <div className="header-center">
@@ -99,22 +93,20 @@ const CustomerHome = () => {
               onChange={(e) => setSearchQuery(e.target.value)}
               className="search-input"
             />
-            <span>🔍 </span>
+            <span>🔍</span>
           </div>
         </div>
         <div className="header-right">
           <div className="order-now-section" onClick={handleTrackOrderClick}>
-              <button>
-                Track Order
-              </button>
+            <button>Track Order</button>
           </div>
-          <div className="">
+          <div>
             <button className="cart-button" onClick={goToPlaceOrder}>
               <span>🛒</span>
             </button>
           </div>
         </div>
-      </header> 
+      </header>
 
       <div className="category-bar">
         <button
@@ -149,20 +141,44 @@ const CustomerHome = () => {
               key={restaurant.id} 
               className="restaurant-card"
               onClick={() => handleRestaurantClick(restaurant.id)}
-              style={{ cursor: 'pointer' }}
+              style={{ position: 'relative', cursor: 'pointer' }}
             >
-              <div className="meal-section-tag">{restaurant.category}</div>
+              <div
+                className="heart-icon"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  toggleFavorite(restaurant.id);
+                }}
+                style={{
+                  position: 'absolute',
+                  top: '10px',
+                  right: '10px',
+                  fontSize: '22px',
+                  color: favoriteRestaurants.some(f => f.id === restaurant.id) ? 'red' : 'gray',
+                  zIndex: 10
+                }}
+              >
+                {favoriteRestaurants.some(f => f.id === restaurant.id) ? '❤️' : '🤍'}
+              </div>
+
+              <div className="meal-section-tag">{restaurant.cuisineType}</div>
               <div className="restaurant-image">
-                <div className="placeholder-image">
-                  Restaurant Photo
-                </div>
+                {restaurant.imageUrl ? (
+                  <img
+                    src={restaurant.imageUrl}
+                    alt={restaurant.name}
+                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                  />
+                ) : (
+                  <div className="placeholder-image">No Image</div>
+                )}
               </div>
               <div className="restaurant-info">
                 <div className="restaurant-name-heart">
                   <h3>{restaurant.name}</h3>
                 </div>
                 <div className="restaurant-rating">
-                  Rating : {restaurant.rating} / 5
+                  Rating: {restaurant.rating} / 5
                 </div>
               </div>
             </div>

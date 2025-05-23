@@ -209,3 +209,17 @@
   color: #666;
   font-size: 0.875rem;
 }
+
+
+.restaurant-name-heart {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.heart-icon {
+  transition: transform 0.2s ease, color 0.2s ease;
+  cursor: pointer;
+}
+.heart-icon:hover {
+  transform: scale(1.2);
+}
