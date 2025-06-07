@@ -24,25 +24,13 @@ const Login = () => {
 
     try {
       const response = await api.post('/auth/login', formData);
-      // const response = {
-      //   data: {
-      //     user: {
-      //       username: 'user',
-      //       accountType: 'courier',
-      //       nameAndSurname: 'John Doe',
-      //       email: 'johndoe@example.com',
-      //       phoneNumber: '1234567890',
-      //       address: '123 Main St, Some City'
-      //     },
-      //     token: 'dummy-jwt-token'
-      //   }
-      // };
-      const { user, token } = response.data;
+      const {id, accountType, token } = response.data;
 
-      localStorage.setItem('user', JSON.stringify(user));
+      localStorage.setItem('userId', id);
+      localStorage.setItem('accountType', accountType);
       localStorage.setItem('token', token);
 
-      switch (user.accountType) {
+      switch (accountType) {
         case 'customer':
           navigate('/customer');
           break;
@@ -52,11 +40,16 @@ const Login = () => {
         case 'courier':
           navigate('/courier');
           break;
+        case 'admin':
+          navigate('/admin');
+          break;
         default:
           navigate('/');
       }
-    } catch (err) {
-      setError(err.response?.data?.message || 'Login failed. Please try again.');
+    }
+    catch (err) {
+      setError(err.response?.data?.message || err.response?.data?.error ||err.response?.data|| 'Login failed. Please try again.');
+
     }
   };
 

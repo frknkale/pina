@@ -3,6 +3,7 @@ package com.bbm.backend.controllers;
 import com.bbm.backend.dto.*;
 import com.bbm.backend.models.*;
 import com.bbm.backend.services.implementations.RestaurantService;
+import com.bbm.backend.util.PasswordUtil;
 import com.bbm.backend.utils.enums.CuisineType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -66,8 +67,9 @@ public class RestaurantController {
         if (restaurantService.existsByUsername(restaurantDTO.getUsername())) {
             return ResponseEntity.badRequest().build();
         }
-
+        restaurantDTO.setType("restaurant");
         Restaurant restaurant = convertToEntity(restaurantDTO);
+        restaurant.setPassword(PasswordUtil.encode(restaurant.getPassword()));
         Restaurant savedRestaurant = restaurantService.save(restaurant);
         return ResponseEntity.status(HttpStatus.CREATED).body(convertToDTO(savedRestaurant));
     }
@@ -80,6 +82,7 @@ public class RestaurantController {
 
         Restaurant restaurant = convertToEntity(restaurantDTO);
         restaurant.setId(id);
+        restaurant.setPassword(PasswordUtil.encode(restaurant.getPassword()));
         Restaurant updatedRestaurant = restaurantService.save(restaurant);
         return ResponseEntity.ok(convertToDTO(updatedRestaurant));
     }
@@ -129,11 +132,13 @@ public class RestaurantController {
 
     @PostMapping("/{id}/menu")
     public ResponseEntity<Void> addMenuItem(@PathVariable Long id, @RequestBody MenuItemDTO menuItemDTO) {
-        if (restaurantService.findById(id).isEmpty()) {
+        Optional<Restaurant> optionalRestaurant = restaurantService.findById(id);
+        if (optionalRestaurant.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
 
         MenuItem menuItem = convertToMenuItemEntity(menuItemDTO);
+//        menuItem.setRestaurant(optionalRestaurant.get());
         restaurantService.addMenuItem(id, menuItem);
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
@@ -197,8 +202,10 @@ public class RestaurantController {
         RestaurantDTO dto = new RestaurantDTO();
         dto.setId(restaurant.getId());
         dto.setUsername(restaurant.getUsername());
+        dto.setPassword(restaurant.getPassword());
         dto.setEmail(restaurant.getEmail());
         dto.setPhoneNumber(restaurant.getPhoneNumber());
+        dto.setImageUrl(restaurant.getImageUrl());
         dto.setActive(restaurant.isActive());
         dto.setName(restaurant.getName());
         dto.setDescription(restaurant.getDescription());
@@ -208,6 +215,8 @@ public class RestaurantController {
         dto.setBusinessHours(restaurant.getBusinessHours());
         dto.setApproved(restaurant.isApproved());
         dto.setDeliveryRange(restaurant.getDeliveryRange());
+        dto.setType(restaurant.getType());
+        dto.setBanned(restaurant.isBanned());
         return dto;
     }
 
@@ -215,8 +224,10 @@ public class RestaurantController {
         Restaurant restaurant = new Restaurant();
         restaurant.setId(dto.getId());
         restaurant.setUsername(dto.getUsername());
+        restaurant.setPassword(dto.getPassword());
         restaurant.setEmail(dto.getEmail());
         restaurant.setPhoneNumber(dto.getPhoneNumber());
+        restaurant.setImageUrl(dto.getImageUrl());
         restaurant.setActive(dto.isActive());
         restaurant.setName(dto.getName());
         restaurant.setDescription(dto.getDescription());
@@ -226,6 +237,7 @@ public class RestaurantController {
         restaurant.setBusinessHours(dto.getBusinessHours());
         restaurant.setApproved(dto.isApproved());
         restaurant.setDeliveryRange(dto.getDeliveryRange());
+        restaurant.setType(dto.getType());
         return restaurant;
     }
 
@@ -250,6 +262,8 @@ public class RestaurantController {
         menuItem.setAvailable(dto.isAvailable());
         menuItem.setCategory(dto.getCategory());
         menuItem.setImageUrl(dto.getImageUrl());
+        Optional<Restaurant> restaurant = restaurantService.findById(dto.getRestaurantId());
+        restaurant.ifPresent(menuItem::setRestaurant);
         return menuItem;
     }
 
@@ -264,6 +278,7 @@ public class RestaurantController {
         dto.setAvailable(courier.isAvailable());
         dto.setApproved(courier.isApproved());
         dto.setRating(courier.getRating());
+        dto.setType(courier.getType());
         return dto;
     }
 }

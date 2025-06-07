@@ -1,161 +1,272 @@
-import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import './CustomerOrder.css';
-import MealOrderPopup from './MealOrderPopup';
+  import React, { useState, useEffect } from 'react';
+  import { useNavigate } from 'react-router-dom';
+  import './CustomerOrder.css';
+  import MealOrderPopup from './MealOrderPopup';
 
-const CustomerOrder = () => {
-  const { restaurantId } = useParams();
-  const navigate = useNavigate();
-  const [user, setUser] = useState(JSON.parse(localStorage.getItem('user')) || {});
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedMeal, setSelectedMeal] = useState(null);
-  const [cartItems, setCartItems] = useState([]);
-  const [restaurant, setRestaurant] = useState({
-    name: 'Restaurant Name',
-    rating: 4.5
-  });
+  import CustomerService from '../services/customerService';
+  import RestaurantService from '../services/restaurantService';
+  import OrderService from '../services/orderService';
 
-  const mockMeals = [
-    {
-      id: 1,
-      name: 'Deluxe Burger',
-      description: 'A juicy beef patty with fresh lettuce, tomatoes, and our special sauce. Served with crispy fries.',
-      price: 15.99,
-      rating: 4.5,
-      images: [],
-      comments: [
-        { user: 'x', rating: 5, text: 'Best burger in town!' },
-        { user: 'y', rating: 4, text: 'Really good, but a bit pricey.' }
-      ]
-    },
-    {
-      id: 2,
-      name: 'Name of The Meal',
-      rating: 4.2,
-      price: 12.99,
-      isFavorite: true,
-      image: 'placeholder'
-    },
-    {
-      id: 3,
-      name: 'Name of The Meal',
-      rating: 4.8,
-      price: 18.99,
-      isFavorite: false,
-      image: 'placeholder'
-    },
-    {
-      id: 4,
-      name: 'Name of The Meal',
-      rating: 4.0,
-      price: 9.99,
-      isFavorite: true,
-      image: 'placeholder'
-    },
-    {
-      id: 5,
-      name: 'Name of The Meal',
-      rating: 4.6,
-      price: 14.99,
-      isFavorite: false,
-      image: 'placeholder'
-    },
-    {
-      id: 6,
-      name: 'Name of The Meal',
-      rating: 4.3,
-      price: 16.99,
-      isFavorite: false,
-      image: 'placeholder'
-    }
-  ];
+  const CustomerOrder = () => {
 
-  const toggleFavorite = (mealId) => {
-    const updatedMeals = mockMeals.map(meal => {
-      if (meal.id === mealId) {
-        return { ...meal, isFavorite: !meal.isFavorite };
+
+    const navigate = useNavigate(); // to go placing order page
+
+    const [searchQuery, setSearchQuery] = useState('');
+    const [customer , setCustomer] = useState({});
+    const [restaurant , setRestaurant] = useState({});
+    const [menuitems, setMenuItems] = useState([]);
+    const [filteredItems, setFilteredItems] = useState([]); // what you actually render
+
+    const [cartItems, setCartItems] = useState([]);  // keeping items on frontendside  count - reset , ekstradan quantity özelliğiyle ekleniyor
+
+    const [selectedMeal, setSelectedMeal] = useState(null); // güncel olarak seçilmiş olan menu anlamında pop-up yani
+
+    const[totalpriceandItem,setTotalPriceandItem] = useState([0,0])
+
+
+    const restaurantid = localStorage.getItem('restaurantid');
+    const customerId = localStorage.getItem('customerid');
+
+    // getting customer 
+    useEffect(() => {
+      if (customerId) {
+        CustomerService.getCustomer(customerId)
+          .then(response => {
+            setCustomer(response.data);
+          })
+          .catch(error => {
+            console.error("Error fetching customer:", error);
+          });
       }
-      return meal;
-    });
-  };
+    }, []);
 
-  const handleMealClick = (meal) => {
-    setSelectedMeal(meal);
-  };
 
-  const handleClosePopup = () => {
-    setSelectedMeal(null);
-  };
+    // getting restaurant
+    useEffect(() => {
+      if (restaurantid) {
+        RestaurantService.getRestaurant(restaurantid)
+          .then(response => {
+            setRestaurant(response.data);
+          })
+          .catch(error => {
+            console.error("Error fetching restaurant:", error);
+          });
+      }
+    }, []);
 
-  const handleAddToCart = (mealWithOptions) => {
-    setCartItems([...cartItems, mealWithOptions]);
-  };
+    //getting meals
+    useEffect(() => { 
+      if (restaurantid) {
+        RestaurantService.getRestaurantMenu(restaurantid)
+          .then(response => {
+            setMenuItems(response.data);  // this will act like master we are not changing that again
+            setFilteredItems(response.data);
+            console.log('Menu items data:', response.data);
+          })
+          .catch(error => {
+            console.error("Error fetching customer:", error);
+          });
+      }
+    }, []); 
 
-  const getTotalItems = () => {
-    return cartItems.reduce((total, item) => total + (item.quantity || 1), 0);
-  };
+    //updates current total and item Array when AddtoCartActivated so whenCartItems changed
+    useEffect(() => {
+        // Calculate total items and total price based on cartItems
+        const totalItems = cartItems.reduce((total, item) => total + (item.quantity || 1), 0);
+        const totalPrice = cartItems
+          .reduce((total, item) => total + (item.price * (item.quantity || 1)), 0)
+          .toFixed(2);
 
-  const getTotalPrice = () => {
-    return cartItems
-      .reduce((total, item) => total + (item.price * (item.quantity || 1)), 0)
-      .toFixed(2);
-  };
+        // Update the state with the new values
+        setTotalPriceandItem([parseFloat(totalPrice), totalItems]);
+   
 
-  return (
-    <div className="customer-order">
-      {/* Header */}
-      <header className="header">
-        <div className="header-left">
-          <h1>Pina</h1>
-          <div className="user-info">
-            <span className="username">{user.username}</span>
-            <span className="account-type">Customer</span>
+    },[cartItems])
+
+
+
+    // Applying filter for mealitems based on search 
+      //filters restaurant according to query
+    useEffect(() => {
+      const q = searchQuery.trim().toLowerCase();
+      if (!q) {
+        // reset to full list whenever the box is empty
+        setFilteredItems(menuitems);
+      } else {
+        setFilteredItems(
+          menuitems.filter(item =>
+            item.name.toLowerCase().includes(q)
+          )
+        );
+      }
+    }, [searchQuery]);
+    
+      
+
+
+
+
+    const handleAddToCart = (meal, quantity, customizationNote) => {
+      const mealWithOptions = {
+        ...meal,
+        quantity: quantity || 1,
+        customizationNote: customizationNote ?? '', // ensure it's always a string ub tcan be man. in the popup
+      };
+    
+      setCartItems(prevItems => {
+        const existingIndex = prevItems.findIndex(item => item.id === mealWithOptions.id);
+    
+        if (existingIndex !== -1) {
+          // Update quantity and note for existing item
+          const updatedItems = [...prevItems];
+          updatedItems[existingIndex] = {
+            ...updatedItems[existingIndex],
+            quantity: updatedItems[existingIndex].quantity + mealWithOptions.quantity,
+            customizationNote: mealWithOptions.customizationNote || '', // keep empty if not provided
+          };
+          return updatedItems;
+        }
+    
+        // Add new item
+        return [...prevItems, mealWithOptions];
+      });
+
+   
+    };
+
+
+
+
+    const handlePlaceOrder = () => {
+      //Setting cartItems and navigating to localStorage also I already have customer and restaurant id's
+      localStorage.setItem('cartItems', JSON.stringify(cartItems));
+      localStorage.setItem('customer',JSON.stringify(customer));
+      localStorage.setItem('restaurant',JSON.stringify(restaurant));
+      localStorage.setItem('totalprice',totalpriceandItem[0]);
+      navigate('/customer/place-order');
+
+    };
+   
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    /*
+    const navigate = useNavigate();
+
+    const toggleFavorite = (mealId) => {
+      const updatedMeals = mockMeals.map(meal => {
+        if (meal.id === mealId) {
+          return { ...meal, isFavorite: !meal.isFavorite };
+        }
+        return meal;
+      });
+    };
+    */
+
+
+    const handleClosePopup = () => {
+      setSelectedMeal(null);
+    };
+
+
+    const handleMealClick = (meal) => {
+      setSelectedMeal(meal);
+    };
+
+    const handleTrackOrder = () => {
+      localStorage.setItem("customerid",customerId)
+      navigate('/customer/track-order');
+    }
+
+
+    const resetCart = () => {
+      setCartItems([]);
+    };
+
+
+    const getTotalItems = () => {
+      return cartItems.reduce((total, item) => total + (item.quantity || 1), 0);
+    };
+    
+    const getTotalPrice = () => {
+      return cartItems
+        .reduce((total, item) => total + (item.price * (item.quantity || 1)), 0)
+        .toFixed(2);
+    };
+    
+
+    return (
+      <div className="customer-order">
+        <header className="header">
+          <div className="header-left">
+            <h1>Pina</h1>
+            <div className="user-info">
+              <span className="username">{customer.firstName}</span>
+              <span className="account-type">Customer</span>
+            </div>
           </div>
-        </div>
-        <div className="header-center">
-          <div className="search-bar">
-            <input 
-              type="text" 
-              placeholder="Name or Category Of the Meal"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="search-input"
-            />
-            <button className="search-button">
+          <div className="header-center">
+            <div className="search-bar">
+              <input 
+                type="text" 
+                placeholder="Name or Category Of the Meal"
+                value={searchQuery}
+                onChange={(e) => { setSearchQuery(e.target.value)}}
+                className="search-input"
+              />
               <span>🔍</span>
-            </button>
+            </div>
           </div>
-        </div>
-        <div className="header-right">
-          <div className="cart-section">
-            <button className="cart-button">
-              <span>🛒</span>
-              <span className="item-count">{getTotalPrice()} tl | {getTotalItems()} item</span>
+          <div className="header-right">
+            <div className="order-now-section" onClick={handleTrackOrder}>
+            <button>
+              Track Order
             </button>
+            </div>
+            <div className="cart-section">
+              <button className="cart-button" onClick={handlePlaceOrder}>
+                <span>🛒</span>
+                <span className="item-count">{totalpriceandItem[0]} tl | {totalpriceandItem[1]} item</span>
+              </button>
+              <button className="reset-cart-button" onClick={resetCart}>
+              Reset Basket
+              </button>
+            </div>
           </div>
+        </header>
+
+        {/* Restaurant Name */}
+        <div className="restaurant-h">
+          <h2>Restaurant : {restaurant.name}</h2> 
+          <h4>{restaurant.cuisineType}</h4>
         </div>
-      </header>
 
-      {/* Restaurant Name */}
-      <div className="restaurant-header">
-        <h2>{restaurant.name}</h2>
-      </div>
-
-      {/* Main Content */}
-      <main className="main-content">
+            {/* Main Content */}
+        <main className="main-content">
         <section className="meals-grid">
-          {mockMeals.map((meal) => (
-            <div key={meal.id} className="meal-card" onClick={() => handleMealClick(meal)}>
+          {filteredItems.map((meal) => (
+            <div key={meal.id} className="meal-card" onClick={() => handleMealClick(meal)} >
               <div className="meal-image">
-                {meal.image ? (
-                  <img src={meal.image} alt={meal.name} />
-                ) : (
-                  <div className="placeholder-image">No Image Available</div>
-                )}
+                {meal.imageUrl && meal.imageUrl.startsWith('https') ? 
+                (<img src={meal.imageUrl} alt={meal.name} /> ) : 
+                (<div className="placeholder-image">No Image Available</div>)}
               </div>
               <div className="meal-info">
                 <div className="meal-name-heart">
                   <h3>{meal.name}</h3>
+                  {/*   FAVORI İÇİN GUNCEL MENUITEM VEYA ORDERITEMLARDA Favori özelliği yok
                   <button 
                     className={`heart-button ${meal.isFavorite ? 'active' : ''}`}
                     onClick={(e) => {
@@ -165,16 +276,16 @@ const CustomerOrder = () => {
                   >
                     ♥
                   </button>
+                  */}
                 </div>
                 <div className="meal-details">
-                  <span className="meal-rating">Rating : {meal.rating} / 5</span>
                   <div className="meal-price-add">
-                    <span className="price">{meal.price.toFixed(2)}</span>
+                    <span className="price">{meal.price} TL</span>
                     <button 
                       className="meal-card-add-button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        handleAddToCart({ ...meal, quantity: 1 });
+                        handleAddToCart(meal,1,"");
                       }}
                     >
                       +
@@ -187,6 +298,7 @@ const CustomerOrder = () => {
         </section>
       </main>
 
+
       {selectedMeal && (
         <MealOrderPopup
           meal={selectedMeal}
@@ -194,8 +306,10 @@ const CustomerOrder = () => {
           onAddToCart={handleAddToCart}
         />
       )}
-    </div>
-  );
-};
 
-export default CustomerOrder; 
+
+      </div>
+    );
+  };
+
+  export default CustomerOrder; 

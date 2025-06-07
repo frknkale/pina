@@ -46,9 +46,16 @@ const OrderService = {
         return API.put(`/orders/${id}/status?status=${status}`);
     },
 
+    setOrderNote: (id, note) => {
+        return API.put(`/orders/note?id=${id}&note=${note}`);
+    },
+
     // Assign courier to order
     assignCourier: (orderId, courierId) => {
         return API.put(`/orders/${orderId}/assign-courier/${courierId}`);
+    },
+    unassignCourier: (orderId, courierId) => {
+        return API.delete(`/orders/${orderId}/unassign-courier`);
     },
 
     // Get order items

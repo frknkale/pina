@@ -7,6 +7,7 @@ import com.bbm.backend.models.Restaurant;
 import com.bbm.backend.repositories.CourierRepository;
 import com.bbm.backend.repositories.OrderRepository;
 import com.bbm.backend.services.abstractions.ICourierService;
+import com.bbm.backend.util.PasswordUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

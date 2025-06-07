@@ -1,6 +1,6 @@
 .customer-order {
   min-height: 100vh;
-  background-color: #ffffff;
+  background-color: #fdfdfd;
 }
 
 /* Header Styles */
@@ -126,7 +126,7 @@
 }
 
 .cart-button:hover {
-  background: #32CD32;
+  background: #e9e9e9;
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
@@ -151,24 +151,27 @@
 }
 
 /* Restaurant Header */
-.restaurant-header {
+.restaurant-h {
   position: fixed;
   top: 64px;
   left: 0;
   right: 0;
   height: 60px;
-  background: white;
+  background-color: #ffffff;
   display: flex;
+  border-bottom: 1px solid #e0e0e0;
   align-items: center;
   padding: 0 2rem;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
   z-index: 999;
+  gap: 1rem;
 }
 
 .restaurant-header h2 {
   margin: 0;
   font-size: 24px;
-  color: #333;
+
+  color: #000000;
 }
 
 /* Main Content */
@@ -223,6 +226,19 @@
 .placeholder-image {
   color: #666;
 }
+
+.reset-cart-button {
+  margin-left: 25px;
+  margin-bottom: 5px;
+  padding: 5px 15px;
+  background-color: #f3e5be;
+  color: rgb(0, 0, 0);
+  border: 1px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+
 
 .meal-info {
   padding: 1rem;
@@ -280,21 +296,21 @@
 }
 
 .meal-card-add-button {
-  background: rgb(19, 226, 0);
-  border: 1px solid #000000;
-  border-radius: 50%;
+  padding: 5px 10px;          /* Increase padding for size */
+  font-size: 15px;             /* Bigger + sign */
+  background-color: #4CAF50;   /* Optional: a nice green background */
+  color: white;                /* White text for contrast */
+  border: none;
+  border-radius: 5px;
   cursor: pointer;
-  width: 16px;
-  height: 16px;
-  min-width: 16px;
-  min-height: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  color: #006e00;
-  padding: 0;
-  line-height: 1;
+  transition: background-color 0.2s ease;
+}
+
+
+.order-now-section{
+  background: #c0c0c0;
+
+
 }
 
 .meal-card-add-button:hover {

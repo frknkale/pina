@@ -2,11 +2,14 @@ package com.bbm.backend.services.implementations;
 
 import com.bbm.backend.models.Administrator;
 import com.bbm.backend.services.abstractions.IAdministratorService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
 
-//TODO: Implement admin calls
+@Service
+@RequiredArgsConstructor
 public class AdministratorService implements IAdministratorService {
     @Override
     public List<Administrator> findAll() {

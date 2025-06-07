@@ -30,7 +30,7 @@ public class OrderController {
     @GetMapping
     public ResponseEntity<List<OrderDTO>> getAllOrders() {
         List<OrderDTO> orders = orderService.findAll().stream()
-                .map(this::convertToDTO)
+                .map(this::toDTO)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(orders);
     }
@@ -38,7 +38,7 @@ public class OrderController {
     @GetMapping("/{id}")
     public ResponseEntity<OrderDTO> getOrderById(@PathVariable Long id) {
         return orderService.findById(id)
-                .map(this::convertToDTO)
+                .map(this::toDTO)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
@@ -46,7 +46,7 @@ public class OrderController {
     @GetMapping("/customer/{customerId}")
     public ResponseEntity<List<OrderDTO>> getOrdersByCustomer(@PathVariable Long customerId) {
         List<OrderDTO> orders = orderService.findByCustomerId(customerId).stream()
-                .map(this::convertToDTO)
+                .map(this::toDTO)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(orders);
     }
@@ -54,7 +54,7 @@ public class OrderController {
     @GetMapping("/restaurant/{restaurantId}")
     public ResponseEntity<List<OrderDTO>> getOrdersByRestaurant(@PathVariable Long restaurantId) {
         List<OrderDTO> orders = orderService.findByRestaurantId(restaurantId).stream()
-                .map(this::convertToDTO)
+                .map(this::toDTO)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(orders);
     }
@@ -62,7 +62,7 @@ public class OrderController {
     @GetMapping("/courier/{courierId}")
     public ResponseEntity<List<OrderDTO>> getOrdersByCourier(@PathVariable Long courierId) {
         List<OrderDTO> orders = orderService.findByCourierId(courierId).stream()
-                .map(this::convertToDTO)
+                .map(this::toDTO)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(orders);
     }
@@ -70,7 +70,7 @@ public class OrderController {
     @GetMapping("/status/{status}")
     public ResponseEntity<List<OrderDTO>> getOrdersByStatus(@PathVariable OrderStatus status) {
         List<OrderDTO> orders = orderService.findByOrderStatus(status).stream()
-                .map(this::convertToDTO)
+                .map(this::toDTO)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(orders);
     }
@@ -80,7 +80,7 @@ public class OrderController {
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime start,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime end) {
         List<OrderDTO> orders = orderService.findByOrderTimeBetween(start, end).stream()
-                .map(this::convertToDTO)
+                .map(this::toDTO)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(orders);
     }
@@ -98,7 +98,7 @@ public class OrderController {
 
 
         Order order = orderService.placeOrder(customerId, restaurantId, items, deliveryAddress);
-        return ResponseEntity.status(HttpStatus.CREATED).body(convertToDTO(order));
+        return ResponseEntity.status(HttpStatus.CREATED).body(toDTO(order));
     }
 
     @PutMapping("/{id}/status")
@@ -111,6 +111,16 @@ public class OrderController {
         return ResponseEntity.noContent().build();
     }
 
+    @PutMapping("/note")
+    public ResponseEntity<Void> setOrderNote(@RequestParam Long id, @RequestParam String note) {
+        if (!orderService.findById(id).isPresent()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        orderService.setOrderNote(id, note);
+        return ResponseEntity.noContent().build();
+    }
+
     @PutMapping("/{id}/assign-courier/{courierId}")
     public ResponseEntity<Void> assignCourier(@PathVariable Long id, @PathVariable Long courierId) {
         if (!orderService.findById(id).isPresent()) {
@@ -120,6 +130,17 @@ public class OrderController {
         orderService.assignCourier(id, courierId);
         return ResponseEntity.noContent().build();
     }
+
+    @DeleteMapping("/{id}/unassign-courier")
+    public ResponseEntity<Void> unassignCourier(@PathVariable Long id) {
+        if (!orderService.findById(id).isPresent()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        orderService.unassignCourier(id);
+        return ResponseEntity.noContent().build();
+    }
+
 
     @GetMapping("/{id}/items")
     public ResponseEntity<List<OrderItemDTO>> getOrderItems(@PathVariable Long id) {
@@ -134,7 +155,7 @@ public class OrderController {
         return ResponseEntity.ok(items);
     }
 
-    private OrderDTO convertToDTO(Order order) {
+    private OrderDTO toDTO(Order order) {
         OrderDTO dto = new OrderDTO();
         dto.setId(order.getId());
         dto.setOrderTime(order.getOrderTime());
@@ -147,6 +168,10 @@ public class OrderController {
         dto.setSpecialInstructions(order.getSpecialInstructions());
         dto.setCustomerId(order.getCustomer().getId());
         dto.setRestaurantId(order.getRestaurant().getId());
+
+        dto.setCustomerName(order.getCustomer().getFirstName());
+//        dto.setCustomerName(order.getCustomer().getFirstName() + " " + order.getCustomer().getLastName());
+        dto.setRestaurantName(order.getRestaurant().getName());
 
         if (order.getCourier() != null) {
             dto.setCourierId(order.getCourier().getId());
@@ -172,6 +197,9 @@ public class OrderController {
         orderItem.setQuantity(dto.getQuantity());
         orderItem.setPrice(dto.getPrice());
         orderItem.setSpecialInstructions(dto.getSpecialInstructions());
+
+//        Optional<MenuItem> menuItem = restaurantService.getMenuItem(dto.getMenuItemId());
+//        menuItem.ifPresent(orderItem::setMenuItem);
         return orderItem;
     }
 }

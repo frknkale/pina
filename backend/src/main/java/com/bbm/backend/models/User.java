@@ -24,7 +24,18 @@ public abstract class User {
 
     //Should be protected by hashcoding the password
     private String password;
+    private String type;
     private String email;
     private String phoneNumber;
     private boolean active;
+
+    @Column(nullable = false)
+    private boolean banned = false;
+    public boolean isBanned() {
+        return banned;
+    }
+
+    public void setBanned(boolean banned) {
+        this.banned = banned;
+    }
 }

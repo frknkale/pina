@@ -19,7 +19,9 @@ public interface IOrderService {
     List<Order> findByOrderStatus(OrderStatus status);
     List<Order> findByOrderTimeBetween(LocalDateTime start, LocalDateTime end);
     void updateOrderStatus(Long orderId, OrderStatus status);
+    void setOrderNote(Long orderId, String note);
     void assignCourier(Long orderId, Long courierId);
+    void unassignCourier(Long orderId);
     List<OrderItem> getOrderItems(Long orderId);
     Order placeOrder(Long customerId, Long restaurantId, List<OrderItem> items, String deliveryAddress);
 }

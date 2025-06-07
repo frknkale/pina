@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import './Login.css';
+import './Register.css';
 import CustomerService from '../services/customerService';
 import RestaurantService from "../services/restaurantService";
 import CourierService from '../services/courierService';
+import api from "../api_access/api";
 
 const Register = () => {
   const navigate = useNavigate();
@@ -11,10 +12,16 @@ const Register = () => {
     accountType: '',
     username: '',
     password: '',
-    nameAndSurname: '',
     email: '',
     phoneNumber: '',
-    address: ''
+    firstName: '',
+    lastName: '',
+    address: '',
+    name: '',
+    description: '',
+    cuisineType: '',
+    businessHours: '',
+    deliveryRange: '',
   });
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
@@ -26,11 +33,25 @@ const Register = () => {
     { value: 'customer', label: 'Customer' }
   ];
 
+  // Enum cuisine types for dropdown
+  const cuisineTypes = [
+    'HAMBURGER',
+    'PIZZA',
+    'HEALTHY',
+    'ITALIAN',
+    'SEAFOOD',
+    'DESSERT',
+    'DRINKS',
+    'TRADITIONAL',
+    'VEGAN'
+  ];
+
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value,
+    }));
   };
 
   const handleSubmit = async (e) => {
@@ -41,22 +62,26 @@ const Register = () => {
 
     try {
       let res;
+      const finalData = { ...formData };
 
-      switch (formData.accountType) {
+      // Username check
+      await api.post('/auth/check-username', finalData);
+
+      switch (finalData.accountType) {
         case 'customer':
-          res = await CustomerService.createCustomer(formData);
+          res = await CustomerService.createCustomer(finalData);
           break;
         case 'restaurant':
-          res = await RestaurantService.createRestaurant(formData);
+          res = await RestaurantService.createRestaurant(finalData);
           break;
         case 'courier':
-          res = await CourierService.createCourier(formData);
+          res = await CourierService.createCourier(finalData);
           break;
         default:
           throw new Error('Invalid account type');
       }
 
-      setMessage(`Registration successful! Redirecting to login...`);
+      setMessage('Registration successful! Redirecting to login...');
       setIsSuccess(true);
 
       setTimeout(() => {
@@ -64,7 +89,7 @@ const Register = () => {
       }, 3000);
 
     } catch (err) {
-      const msg = err?.response?.data?.message || err.message || 'Registration failed. Please try again.';
+      const msg = err?.response?.data?.message || err?.response?.data || err.message || 'Registration failed. Please try again.';
       setError(msg);
     }
   };
@@ -92,7 +117,9 @@ const Register = () => {
                         className="account-type-select"
                         required
                     >
-                      <option value="" disabled>Select account type</option>
+                      <option value="" disabled>
+                        Select account type
+                      </option>
                       {accountTypes.map((type) => (
                           <option key={type.value} value={type.value}>
                             {type.label}
@@ -107,6 +134,7 @@ const Register = () => {
                   {error && <div className="error-message">{error}</div>}
                   <form onSubmit={handleSubmit} className="auth-form">
                     <div className="form-grid">
+                      {/* Common Fields */}
                       <div className="form-group">
                         <label>Username</label>
                         <input
@@ -114,7 +142,6 @@ const Register = () => {
                             name="username"
                             value={formData.username}
                             onChange={handleChange}
-                            className="input-field"
                             required
                         />
                       </div>
@@ -125,18 +152,6 @@ const Register = () => {
                             name="password"
                             value={formData.password}
                             onChange={handleChange}
-                            className="input-field"
-                            required
-                        />
-                      </div>
-                      <div className="form-group">
-                        <label>Name and Surname</label>
-                        <input
-                            type="text"
-                            name="nameAndSurname"
-                            value={formData.nameAndSurname}
-                            onChange={handleChange}
-                            className="input-field"
                             required
                         />
                       </div>
@@ -147,7 +162,6 @@ const Register = () => {
                             name="email"
                             value={formData.email}
                             onChange={handleChange}
-                            className="input-field"
                             required
                         />
                       </div>
@@ -158,22 +172,163 @@ const Register = () => {
                             name="phoneNumber"
                             value={formData.phoneNumber}
                             onChange={handleChange}
-                            className="input-field"
                             required
                         />
                       </div>
-                      <div className="form-group">
-                        <label>Address</label>
-                        <input
-                            type="text"
-                            name="address"
-                            value={formData.address}
-                            onChange={handleChange}
-                            className="input-field"
-                            required
-                        />
-                      </div>
+
+                      {/* Conditional Fields */}
+                      {formData.accountType === "courier" && (
+                          <>
+                            <div className="form-group">
+                              <label>First Name</label>
+                              <input
+                                  type="text"
+                                  name="firstName"
+                                  value={formData.firstName}
+                                  onChange={handleChange}
+                                  required
+                              />
+                            </div>
+                            <div className="form-group">
+                              <label>Last Name</label>
+                              <input
+                                  type="text"
+                                  name="lastName"
+                                  value={formData.lastName}
+                                  onChange={handleChange}
+                                  required
+                              />
+                            </div>
+                            <div className="form-group">
+                              <label>Address</label>
+                              <input
+                                  type="text"
+                                  name="address"
+                                  value={formData.address}
+                                  onChange={handleChange}
+                                  required
+                              />
+                            </div>
+                          </>
+                      )}
+
+                      {formData.accountType === "customer" && (
+                          <>
+                            <div className="form-group">
+                              <label>First Name</label>
+                              <input
+                                  type="text"
+                                  name="firstName"
+                                  value={formData.firstName}
+                                  onChange={handleChange}
+                                  required
+                              />
+                            </div>
+                            <div className="form-group">
+                              <label>Last Name</label>
+                              <input
+                                  type="text"
+                                  name="lastName"
+                                  value={formData.lastName}
+                                  onChange={handleChange}
+                                  required
+                              />
+                            </div>
+                            <div className="form-group">
+                              <label>Address</label>
+                              <input
+                                  type="text"
+                                  name="address"
+                                  value={formData.address}
+                                  onChange={handleChange}
+                                  required
+                              />
+                            </div>
+                          </>
+                      )}
+
+                      {formData.accountType === "restaurant" && (
+                          <>
+                            <div className="form-group">
+                              <label>Restaurant Name</label>
+                              <input
+                                  type="text"
+                                  name="name"
+                                  value={formData.name}
+                                  onChange={handleChange}
+                                  required
+                              />
+                            </div>
+
+                            <div className="form-group">
+                              <label>Address</label>
+                              <input
+                                  type="text"
+                                  name="address"
+                                  value={formData.address}
+                                  onChange={handleChange}
+                                  required
+                              />
+                            </div>
+
+                            <div className="form-group">
+                              <label>Cuisine Type</label>
+                              <select
+                                  name="cuisineType"
+                                  value={formData.cuisineType}
+                                  onChange={handleChange}
+                                  required
+                              >
+                                <option value="" disabled>
+                                  Select cuisine type
+                                </option>
+                                {cuisineTypes.map((type) => (
+                                    <option key={type} value={type}>
+                                      {type}
+                                    </option>
+                                ))}
+                              </select>
+                            </div>
+
+                            <div className="form-group">
+                              <label>Business Hours</label>
+                              <input
+                                  type="text"
+                                  name="businessHours"
+                                  value={formData.businessHours}
+                                  onChange={handleChange}
+                                  required
+                              />
+                            </div>
+
+                            <div className="form-group">
+                              <label>Delivery Range (km)</label>
+                              <input
+                                  type="number"
+                                  name="deliveryRange"
+                                  value={formData.deliveryRange}
+                                  onChange={handleChange}
+                                  required
+                                  min={0}
+                              />
+                            </div>
+
+                            {/* Moved Description to the end and made bigger */}
+                            <div className="form-group description-group">
+                              <label>Description</label>
+                              <textarea
+                                  name="description"
+                                  value={formData.description}
+                                  onChange={handleChange}
+                                  required
+                                  rows={4}
+                                  style={{ resize: "vertical" }}
+                              />
+                            </div>
+                          </>
+                      )}
                     </div>
+
                     <button type="submit" className="submit-button">
                       Register
                     </button>
@@ -187,6 +342,7 @@ const Register = () => {
         </div>
       </div>
   );
+
 };
 
 export default Register;

@@ -96,6 +96,17 @@ public class OrderService implements IOrderService {
 
         orderRepository.save(order);
     }
+    @Override
+    @Transactional
+    public void setOrderNote(Long orderId, String note) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found with id: " + orderId));
+
+        order.setSpecialInstructions(note);
+
+        orderRepository.save(order);
+    }
+
 
     @Override
     @Transactional
@@ -112,14 +123,41 @@ public class OrderService implements IOrderService {
             throw new IllegalStateException("Courier is not available");
         }
 
-        // Check if courier is registered with the restaurant
-        if (!courier.getRestaurants().contains(order.getRestaurant())) {
-            throw new IllegalStateException("Courier is not registered with the restaurant");
-        }
+
+//        if (!courier.getRestaurants().contains(order.getRestaurant())) {
+//            throw new IllegalStateException("Courier is not registered with the restaurant");
+//        }
 
         order.setCourier(courier);
+        List<Order> deliveries = courier.getDeliveries();
+        deliveries.add(order);
+        courier.setDeliveries(deliveries);
+        courierRepository.save(courier);
         orderRepository.save(order);
     }
+
+    @Override
+    @Transactional
+    public void unassignCourier(Long orderId) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found with id: " + orderId));
+
+        if (order.getCourier() == null) {
+            throw new IllegalStateException("No courier assigned to this order");
+        }
+
+        Courier courier = order.getCourier();
+
+        List<Order> deliveries = courier.getDeliveries();
+        deliveries.remove(order);
+        courier.setDeliveries(deliveries);
+
+        order.setCourier(null);
+
+        courierRepository.save(courier);
+        orderRepository.save(order);
+    }
+
 
     @Override
     public List<OrderItem> getOrderItems(Long orderId) {

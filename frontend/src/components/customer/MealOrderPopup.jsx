@@ -1,26 +1,19 @@
-import React, { useState } from 'react';
+import React, { useState , useEffect } from 'react';
 import './MealOrderPopup.css';
 import MealComments from './MealComments';
 
 const MealOrderPopup = ({ meal, onClose, onAddToCart }) => {
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+
   const [customizationNote, setCustomizationNote] = useState('');
   const [quantity, setQuantity] = useState(1);
 
-  const handlePrevImage = () => {
-    setCurrentImageIndex((prev) => (prev > 0 ? prev - 1 : meal.images.length - 1));
-  };
 
-  const handleNextImage = () => {
-    setCurrentImageIndex((prev) => (prev < meal.images.length - 1 ? prev + 1 : 0));
-  };
+
+
+
 
   const handleAddToCart = () => {
-    onAddToCart({
-      ...meal,
-      quantity,
-      customizationNote,
-    });
+    onAddToCart(meal,quantity,customizationNote);
     onClose();
   };
 
@@ -35,23 +28,18 @@ const MealOrderPopup = ({ meal, onClose, onAddToCart }) => {
 
         <div className="popup-content">
           <div className="image-section">
-            <button className="nav-button prev" onClick={handlePrevImage}>←</button>
             <div className="meal-image">
-              {meal.images && meal.images.length > 0 ? (
-                <img src={meal.images[currentImageIndex]} alt={meal.name} />
-              ) : (
-                <div className="placeholder-image">No Image Available</div>
-              )}
+              {meal.imageUrl && meal.imageUrl.startsWith('https') ? 
+                (<img src={meal.imageUrl} alt={meal.name} /> ) : 
+                (<div className="placeholder-image">No Image Available</div>)}
             </div>
-            <button className="nav-button next" onClick={handleNextImage}>→</button>
           </div>
 
           <div className="meal-details">
             <div className="description">
               <p>{meal.description}</p>
-              <button className="read-more">Read More...</button>
             </div>
-
+            {/* 
             <div className="rating">
               <span>
                 <span className="star">★</span>
@@ -59,8 +47,9 @@ const MealOrderPopup = ({ meal, onClose, onAddToCart }) => {
               </span>
               <button className="heart-button">❤</button>
             </div>
+           </div>
+           */}
           </div>
-
           <div className="customization-section">
             <h3>Special Instructions</h3>
             <textarea
@@ -87,13 +76,15 @@ const MealOrderPopup = ({ meal, onClose, onAddToCart }) => {
               <button className="add-to-cart" onClick={handleAddToCart}>
                 Add to cart
               </button>
+              {/*
               <button className="order-now" onClick={handleAddToCart}>
                 Order
               </button>
+              */}
             </div>
           </div>
 
-          <MealComments mealId={meal.id} comments={meal.comments} />
+          {/* <MealComments mealId={meal.id} comments={meal.comments} />  Backend'de comment implementasyonu yok     */}
         </div>
       </div>
     </div>

@@ -6,6 +6,7 @@ import com.bbm.backend.models.Restaurant;
 import com.bbm.backend.repositories.CustomerRepository;
 import com.bbm.backend.repositories.RestaurantRepository;
 import com.bbm.backend.services.abstractions.ICustomerService;
+import com.bbm.backend.util.PasswordUtil;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -82,8 +83,8 @@ public class CustomerService implements ICustomerService {
     }
 
     @Override
-    public Customer save(Customer user) {
-        return customerRepository.save(user);
+    public Customer save(Customer customer) {
+        return customerRepository.save(customer);
     }
 
     @Override

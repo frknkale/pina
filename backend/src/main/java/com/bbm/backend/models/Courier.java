@@ -15,7 +15,6 @@ import java.util.Set;
 public class Courier extends User {
     private String firstName;
     private String lastName;
-    private String password;
     private String address;
     //vehicleInfo class could be implemented
     private String vehicleInfo;
@@ -26,7 +25,7 @@ public class Courier extends User {
     @ManyToMany(mappedBy = "registeredCouriers")
     private Set<Restaurant> restaurants;
 
-    @OneToMany(mappedBy = "courier")
+    @OneToMany(mappedBy = "courier", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Order> deliveries;
 
     @OneToMany(mappedBy = "courier")

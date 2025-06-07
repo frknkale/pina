@@ -5,6 +5,7 @@ import com.bbm.backend.dto.RestaurantDTO;
 import com.bbm.backend.models.Customer;
 import com.bbm.backend.models.Restaurant;
 import com.bbm.backend.services.implementations.CustomerService;
+import com.bbm.backend.util.PasswordUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -43,8 +44,9 @@ public class CustomerController {
         if (customerService.existsByUsername(customerDTO.getUsername())) {
             return ResponseEntity.badRequest().build();
         }
-
+        customerDTO.setType("customer");
         Customer customer = convertToEntity(customerDTO);
+        customer.setPassword(PasswordUtil.encode(customer.getPassword()));
         Customer savedCustomer = customerService.save(customer);
         return ResponseEntity.status(HttpStatus.CREATED).body(convertToDTO(savedCustomer));
     }
@@ -57,6 +59,7 @@ public class CustomerController {
 
         Customer customer = convertToEntity(customerDTO);
         customer.setId(id);
+        customer.setPassword(PasswordUtil.encode(customer.getPassword()));
         Customer updatedCustomer = customerService.save(customer);
         return ResponseEntity.ok(convertToDTO(updatedCustomer));
     }
@@ -108,6 +111,7 @@ public class CustomerController {
         CustomerDTO dto = new CustomerDTO();
         dto.setId(customer.getId());
         dto.setUsername(customer.getUsername());
+        dto.setPassword(customer.getPassword());
         dto.setEmail(customer.getEmail());
         dto.setPhoneNumber(customer.getPhoneNumber());
         dto.setActive(customer.isActive());
@@ -115,6 +119,8 @@ public class CustomerController {
         dto.setLastName(customer.getLastName());
         dto.setAddress(customer.getAddress());
         dto.setRating(customer.getRating());
+        dto.setType(customer.getType());
+        dto.setBanned(customer.isBanned());
         return dto;
     }
 
@@ -122,6 +128,7 @@ public class CustomerController {
         Customer customer = new Customer();
         customer.setId(dto.getId());
         customer.setUsername(dto.getUsername());
+        customer.setPassword(dto.getPassword());
         customer.setEmail(dto.getEmail());
         customer.setPhoneNumber(dto.getPhoneNumber());
         customer.setActive(dto.isActive());
@@ -129,6 +136,7 @@ public class CustomerController {
         customer.setLastName(dto.getLastName());
         customer.setAddress(dto.getAddress());
         customer.setRating(dto.getRating());
+        customer.setType(dto.getType());
         return customer;
     }
 
@@ -141,6 +149,7 @@ public class CustomerController {
         dto.setCuisineType(restaurant.getCuisineType());
         dto.setRating(restaurant.getRating());
         dto.setApproved(restaurant.isApproved());
+        dto.setType(restaurant.getType());
         return dto;
     }
 }
